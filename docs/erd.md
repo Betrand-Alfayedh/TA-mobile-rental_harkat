@@ -73,6 +73,7 @@ erDiagram
     tipe_mobils {
         bigint id PK
         varchar nama_tipe
+        bigint nominal_deposit "deposit jaminan per kelas (Rp)"
         timestamp created_at
         timestamp updated_at
     }
@@ -112,8 +113,11 @@ erDiagram
         tinyint asal_kota
         varchar nama_kota
         tinyint status "0 batal, 1 booked, 2 ongoing, 3 done"
-        tinyint jaminan "1 KTP atau paspor, 2 KTP dan motor"
+        tinyint jaminan "1 KTP+SIM A+Deposit, 2 KTP+Motor+STNK, 3 Tanpa jaminan aset (dengan sopir)"
         decimal uang_muka
+        bigint nominal_deposit
+        bigint potongan_deposit
+        tinyint status_deposit "0 tidak ada, 1 ditahan, 2 dikembalikan"
         decimal total_harga
         timestamp created_at
         timestamp updated_at
@@ -251,8 +255,9 @@ Kategori mobil (mis. MPV, SUV).
 |----|-------|------|------|-------|------------|
 | 1 | `id` | bigint unsigned | tidak | PK | Kunci utama |
 | 2 | `nama_tipe` | varchar(255) | tidak |  | Nama tipe |
-| 3 | `created_at` | timestamp | ya |  | Waktu dibuat |
-| 4 | `updated_at` | timestamp | ya |  | Waktu diubah |
+| 3 | `nominal_deposit` | bigint unsigned | tidak |  | Nominal deposit jaminan per kelas (Rp): City Car 250.000, MPV 750.000, SUV 1.250.000, Mini Bus 1.750.000 |
+| 4 | `created_at` | timestamp | ya |  | Waktu dibuat |
+| 5 | `updated_at` | timestamp | ya |  | Waktu diubah |
 
 ### 3.4 Tabel `master_mobils` — Master Mobil
 
@@ -310,11 +315,14 @@ Satu pesanan milik satu pelanggan; dapat berisi beberapa unit sewa.
 | 4 | `asal_kota` | tinyint | tidak |  | 1 Yogyakarta, selain itu luar kota |
 | 5 | `nama_kota` | varchar(255) | ya |  | Nama kota bila luar Yogyakarta |
 | 6 | `status` | tinyint | tidak |  | Status pesanan: 0 batal, 1 booked, 2 ongoing, 3 done |
-| 7 | `jaminan` | tinyint | tidak |  | Jaminan: 1 KTP atau paspor, 2 KTP dan motor |
+| 7 | `jaminan` | tinyint | tidak |  | Jaminan: 1 KTP, SIM A dan deposit uang; 2 KTP, motor dan STNK (warga Yogyakarta); 3 tanpa jaminan aset (khusus dengan sopir) |
 | 8 | `uang_muka` | decimal(15,2) | tidak |  | Nominal uang muka (DP) 50% dari total (Rp) |
-| 9 | `total_harga` | decimal(15,2) | tidak |  | Total biaya sewa (Rp) |
-| 10 | `created_at` | timestamp | ya |  | Waktu dibuat |
-| 11 | `updated_at` | timestamp | ya |  | Waktu diubah |
+| 9 | `nominal_deposit` | bigint unsigned | tidak |  | Nominal deposit jaminan sesuai kelas kendaraan tertinggi pada pesanan (Rp) |
+| 10 | `potongan_deposit` | bigint unsigned | tidak |  | Bagian deposit yang dipotong untuk denda keterlambatan (Rp) |
+| 11 | `status_deposit` | tinyint unsigned | tidak |  | Status deposit: 0 tidak ada, 1 ditahan, 2 dikembalikan |
+| 12 | `total_harga` | decimal(15,2) | tidak |  | Total biaya sewa (Rp) |
+| 13 | `created_at` | timestamp | ya |  | Waktu dibuat |
+| 14 | `updated_at` | timestamp | ya |  | Waktu diubah |
 
 ### 3.8 Tabel `booking_details` — Unit Sewa
 
@@ -336,7 +344,7 @@ Satu unit mobil dalam satu pesanan beserta jadwalnya.
 
 ### 3.9 Tabel `pembayarans` — Pembayaran
 
-Tagihan dan pembayaran suatu pesanan: uang muka, pelunasan, dan tagihan denda.
+Tagihan dan pembayaran suatu pesanan: uang muka, pelunasan, denda, dan deposit jaminan.
 
 | No | Kolom | Tipe | Null | Kunci | Keterangan |
 |----|-------|------|------|-------|------------|
@@ -345,7 +353,7 @@ Tagihan dan pembayaran suatu pesanan: uang muka, pelunasan, dan tagihan denda.
 | 3 | `tanggal_pembayaran` | datetime | ya |  | Waktu pembayaran dinyatakan lunas |
 | 4 | `jumlah` | decimal(12,2) | tidak |  | Nominal tagihan (Rp) |
 | 5 | `metode_pembayaran` | tinyint | ya |  | 1 tunai, 2 transfer, 3 QRIS |
-| 6 | `jenis` | tinyint | tidak |  | 1 uang muka (DP), 2 pelunasan (termasuk denda) |
+| 6 | `jenis` | tinyint | tidak |  | 1 uang muka (DP), 2 pelunasan (termasuk denda), 3 deposit jaminan |
 | 7 | `status_pembayaran` | tinyint | tidak |  | 0 belum bayar, 2 menunggu verifikasi, 1 lunas |
 | 8 | `catatan_admin` | text | ya |  | Alasan penolakan bukti dari admin |
 | 9 | `foto_bukti` | varchar(255) | ya |  | Berkas bukti pembayaran |
@@ -451,9 +459,9 @@ Token Sanctum yang diterbitkan saat login (berlaku 7 hari). Pemilik token diacu 
 | Aturan | Dijaga oleh |
 |--------|-------------|
 | Ketersediaan mobil ditentukan oleh tumpang tindih tanggal pada `booking_details` yang masih aktif, bukan oleh kolom `mobils.status` saja | `BookingService` (dengan penguncian baris mobil di dalam transaksi) |
-| Total biaya dibulatkan ke atas per 24 jam; uang muka 50% disimpan pada `bookings.uang_muka` dan ditagih sebagai `pembayarans` berjenis 1 | `BookingService` |
+| Total biaya dibulatkan ke atas per 24 jam; uang muka 50% disimpan pada `bookings.uang_muka` dan ditagih sebagai `pembayarans` berjenis 1; bila memilih jaminan deposit, tagihan deposit disimpan pada `pembayarans` berjenis 3 | `BookingService` |
 | Pembayaran berstatus 0 yang melewati `jatuh_tempo` membuat pesanan dibatalkan otomatis | perintah terjadwal `booking:check-dp` (tiap 5 menit) |
 | Tawaran tugas hanya dibuat untuk unit `pakai_supir = 1`; satu tawaran berstatus diterima menutup tawaran lain | `PenugasanService` |
-| Pesanan menjadi Done bila seluruh unitnya telah dikembalikan; denda keterlambatan ditambahkan ke tagihan pelunasan yang belum dibayar, atau dibuat sebagai tagihan terpisah berketerangan *Denda keterlambatan* | `PengembalianService` |
+| Pesanan menjadi Done bila seluruh unitnya telah dikembalikan; denda keterlambatan memotong deposit ditahan lebih dulu, sisanya ditambahkan ke tagihan pelunasan yang belum dibayar atau dibuat sebagai tagihan terpisah berketerangan *Denda keterlambatan*, lalu surel pemberitahuan denda dikirim ke pelanggan | `PengembalianService` |
 | Setelah dikembalikan, `mobils.status` menjadi 4 (maintenance) bila kondisi baik atau 0 (rusak) bila rusak | `PengembalianService` |
 

@@ -248,6 +248,19 @@ Kolom *Hasil aktual* seluruhnya **Sesuai** untuk kasus berstatus lulus pada peng
 | REK-01 | Rekap bulanan | Perhitungan rekap | V | bulan dengan 1 pesanan selesai, 1 dibatalkan, pembayaran lunas dan belum, denda | pesanan dibatalkan tidak dihitung sebagai sewa; sewa 2 hari = 2 hari; pendapatan hanya dari pembayaran lunas; bulan lain tidak ikut | PHPUnit | AdminMasterApiTest::test_rekap_counts_the_month_correctly_excluding_canceled_and_using_real_rental_days | Sesuai |
 | REK-02 | Rekap bulanan | Bulan tidak valid | T | bulan=2026-13 | 422; tanpa parameter = bulan berjalan | PHPUnit | AdminMasterApiTest::test_rekap_counts_the_month_correctly_excluding_canceled_and_using_real_rental_days | Sesuai |
 
+### Pembaruan Deposit, Audit Keamanan, dan Grafik (26 Desember 2026)
+
+| ID | Fitur | Skenario | Kelas | Masukan | Hasil yang diharapkan | Cara | Bukti | Hasil |
+|---|---|---|:-:|---|---|---|---|:-:|
+| DEP-01 | Deposit per kelas | Pesan lepas kunci dengan opsi KTP, SIM A & deposit | V | unit MPV, jaminan=1 | tagihan deposit Rp750.000 (`jenis=3`) terbentuk; setelah lunas `status_deposit=1` (ditahan) dan tidak dihitung sebagai pendapatan rekap | PHPUnit | DepositTest | Sesuai |
+| DEP-02 | Validasi jaminan | Pesan lepas kunci memilih jaminan tanpa aset (`jaminan=3`) | K | pakai_supir=0, jaminan=3 | 422, ditolak karena tanpa jaminan aset khusus sewa dengan sopir | PHPUnit | AuditKritisTest::test_lepas_kunci_tidak_bisa_memilih_jaminan_tanpa_aset | Sesuai |
+| DEP-03 | Potong deposit & surel denda | Pengembalian terlambat pada pesanan berdeposit ditahan | V | terlambat 2 jam, deposit ditahan | denda memotong deposit lebih dulu, selisihnya ditagihkan, surel denda masuk antrean, dan sisa deposit dapat ditandai dikembalikan | PHPUnit | DepositTest | Sesuai |
+| AUD-01 | Syarat jemput | Konfirmasi jemput saat deposit belum lunas atau unit bersopir belum punya sopir | T | unit Booked tanpa sopir / deposit belum lunas | 422 dengan alasan jelas; berhasil setelah deposit lunas dan sopir ditetapkan | PHPUnit | AuditKritisTest::test_jemput_unit_dengan_supir_ditolak_bila_supir_belum_ditugaskan | Sesuai |
+| AUD-02 | Multi-mobil & pulihkan rusak | Jemput unit ke-2 saat pesanan sudah Ongoing; pulihkan mobil Rusak di web | V | pesanan 2 unit; mobil status Rusak | unit ke-2 bisa dijemput tanpa memundurkan status pesanan; mobil Rusak dapat diubah ke Maintenance lalu Tersedia | PHPUnit | AuditKritisTest | Sesuai |
+| AUD-03 | Pembatalan & akses nonaktif | Batal saat DP menunggu verifikasi; detail mobil nonaktif; `/api/me` akun nonaktif | K | DP status=2; mobil tidak aktif; user aktif=0 | pembatalan ditolak; detail mobil 404; `/api/me` 403 | PHPUnit | AuditTinggiTest; AuditSedangTest | Sesuai |
+| AUD-04 | Laporan PDF & lencana | Unduh Laporan PDF dan cek hitungan menunggu verifikasi saat ada pesanan batal | V | pesanan Done + pesanan Canceled | pesanan batal dikecualikan dari Laporan PDF dan hitungan menunggu verifikasi | PHPUnit | AuditSedangTest | Sesuai |
+| GRF-01 | Grafik pendapatan | Buka Dasbor & Rekap Bulanan, ganti mode grafik, klik batang bulan | V | mode Total, DP & Pelunasan, Tren Garis | grafik menampilkan perbandingan pendapatan lunas (di luar deposit), tooltip rincian muncul, klik batang membuka rekap bulan terkait | Manual | Pemeriksaan manual di Chrome | Sesuai |
+
 ### Mobile
 
 | ID | Fitur | Skenario | Kelas | Masukan | Hasil yang diharapkan | Cara | Bukti | Hasil |

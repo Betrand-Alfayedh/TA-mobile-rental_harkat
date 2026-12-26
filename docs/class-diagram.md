@@ -80,6 +80,7 @@ classDiagram
         <<Model>>
         +int id
         +string nama_tipe
+        +int nominal_deposit
         +masterMobils() List~MasterMobil~
     }
 
@@ -128,10 +129,14 @@ classDiagram
         +int status
         +int jaminan
         +decimal uang_muka
+        +int nominal_deposit
+        +int potongan_deposit
+        +int status_deposit
         +decimal total_harga
         +canBeCanceledByCustomer() bool
         +pembayaranDp() Pembayaran
         +pelunasan() Pembayaran
+        +deposit() Pembayaran
         +details() List~BookingDetail~
         +pembayarans() List~Pembayaran~
     }
@@ -238,9 +243,10 @@ classDiagram
 | Supir, Mobil | `status_approval` | 0 ditolak, 1 disetujui, 2 menunggu |
 | Mobil | `status` | 0 rusak, 1 tersedia, 2 dibooking, 3 disewa, 4 maintenance |
 | Booking, BookingDetail | `status` | 0 batal, 1 booked, 2 ongoing, 3 done |
-| Booking | `jaminan` | 1 KTP atau paspor, 2 KTP dan motor |
+| Booking | `jaminan` | 1 KTP, SIM A & Deposit Uang; 2 KTP, Motor & STNK (warga Yogyakarta); 3 Tanpa jaminan aset (khusus dengan sopir) |
+| Booking | `status_deposit` | 0 tidak ada, 1 ditahan, 2 dikembalikan |
 | Booking | `asal_kota` | 1 Yogyakarta, selain itu luar kota (nama pada `nama_kota`) |
-| Pembayaran | `jenis` | 1 uang muka (DP), 2 pelunasan (termasuk denda) |
+| Pembayaran | `jenis` | 1 uang muka (DP), 2 pelunasan (termasuk denda), 3 deposit jaminan |
 | Pembayaran | `status_pembayaran` | 0 belum bayar, 2 menunggu verifikasi, 1 lunas |
 | Pembayaran | `metode_pembayaran` | 1 tunai, 2 transfer, 3 QRIS |
 | Pengembalian | `kondisi` | 1 baik, 0 rusak |
@@ -257,9 +263,9 @@ classDiagram
 | TipeMobil, MasterMobil | `tipe_mobils`, `master_mobils` | Pengelompokan armada menjadi tipe dan model |
 | Mobil | `mobils` | Unit armada; `isAvailableFor` memeriksa bentrok jadwal berdasarkan tumpang tindih tanggal dan status `aktif` |
 | MobilImage | `mobil_images` | Foto tambahan unit |
-| Booking | `bookings` | Satu pesanan pelanggan; menyimpan jaminan, uang muka, dan total |
+| Booking | `bookings` | Satu pesanan pelanggan; menyimpan jaminan, uang muka, deposit jaminan, potongan deposit, dan total |
 | BookingDetail | `booking_details` | Satu unit mobil dalam pesanan beserta jadwal dan sopir yang bertugas |
-| Pembayaran | `pembayarans` | Tagihan uang muka, pelunasan, dan denda beserta bukti bayarnya |
+| Pembayaran | `pembayarans` | Tagihan uang muka, pelunasan, denda, dan deposit jaminan beserta bukti bayarnya |
 | Pengembalian | `pengembalians` | Catatan kembalinya unit; `DENDA_PER_JAM` = Rp50.000 |
 | JobOffer | `job_offers` | Tawaran tugas kepada sopir untuk satu unit sewa |
 | LaporanKondisi | `laporan_kondisis` | Laporan kondisi kendaraan sebelum dan sesudah sewa |
@@ -378,6 +384,7 @@ classDiagram
         +index(request)
         +show(id)
         +cancel(request, id, service)
+        +refundDeposit(id)
     }
     class AdminPembayaranController {
         <<Controller>>
@@ -464,6 +471,8 @@ classDiagram
     class RekapService {
         <<Service>>
         +bulanan(bulan) array
+        +trenBulanan(sampaiBulan, jumlahBulan) array
+        +trenTahunan(tahun, bulanAktif) array
     }
 
     AdminBookingController ..> BookingService
@@ -587,13 +596,13 @@ Pada kode, nama Controller sopir adalah `DashboardApiController`, `TawaranApiCon
 
 | Service | Aturan bisnis yang dijalankan |
 |---------|-------------------------------|
-| BookingService | Pesanan paling cepat 3 jam lagi; mobil dikunci dan diperiksa bentrok jadwal; biaya dibulatkan ke atas per 24 jam; uang muka 50% dengan batas bayar paling lambat 4 hari atau 2 jam sebelum sewa; pembatalan membebaskan unit dan menutup tawaran |
-| PembayaranService | Verifikasi bukti, pencatatan tunai, penolakan bukti dengan alasan, dan pengiriman invoice lewat surel; invoice dikirim setelah respons terkirim sehingga kegagalan surel tidak menggagalkan verifikasi |
+| BookingService | Pesanan paling cepat 3 jam lagi (untuk pelanggan); mobil dikunci dan diperiksa bentrok jadwal; biaya dibulatkan ke atas per 24 jam; uang muka 50% dengan batas bayar paling lambat 4 hari atau 2 jam sebelum sewa; menghitung deposit per kelas mobil dan membentuk tagihan deposit bila memilih jaminan deposit; menolak jaminan tanpa aset pada sewa lepas kunci; pembatalan membebaskan unit dan menutup tawaran |
+| PembayaranService | Verifikasi bukti, pencatatan tunai, dan penolakan bukti dengan alasan di dalam transaksi terkunci (`lockForUpdate`); memperbarui `status_deposit` saat deposit lunas; mengirim invoice lewat surel melalui antrean latar belakang (`ShouldQueue`) sehingga tidak memblokir respons API |
 | PenugasanService | Menawarkan unit bersopir kepada seluruh sopir yang tersedia; penerimaan diproses bergantian (kunci baris) sehingga hanya satu sopir yang mendapat tugas; tawaran lain ditutup |
-| JemputService | Menandai unit sudah dijemput (ongoing) hanya bila uang muka lunas dan unit tersedia |
-| PengembalianService | Mencatat kembalinya unit, menghitung denda Rp50.000 per jam yang sudah dimulai, menambahkannya ke tagihan, mengubah status mobil dan sopir, dan menutup pesanan bila semua unit kembali |
+| JemputService | Menandai unit sudah dijemput (ongoing) hanya bila uang muka lunas, deposit lunas (jika ada), sopir sudah terpasang (jika dengan sopir), dan unit tersedia |
+| PengembalianService | Mencatat kembalinya unit, menghitung denda Rp50.000 per jam yang sudah dimulai, memotong deposit ditahan lebih dulu lalu menagihkan selisihnya, mengirim surel pemberitahuan denda ke pelanggan, mengubah status mobil dan sopir, dan menutup pesanan bila semua unit kembali |
 | LaporanKondisiService | Menyimpan laporan kondisi sebelum atau sesudah sewa (satu per jenis) beserta foto |
-| RekapService | Menghitung rekap bulanan: jumlah pesanan per status, pendapatan, denda, dan utilisasi armada |
+| RekapService | Menghitung rekap bulanan (jumlah pesanan per status, pendapatan lunas di luar deposit, deposit ditahan, denda, dan utilisasi armada) serta seri perbandingan pendapatan bulanan untuk grafik |
 
 ---
 

@@ -37,13 +37,13 @@ Controller hanya memvalidasi masukan dan membentuk respons. Aturan bisnis (hitun
 
 #### 4.1.3 Implementasi RESTful API
 
-API menyediakan **58 endpoint**: 20 untuk autentikasi, katalog, dan pelanggan; 30 untuk admin; dan 8 untuk sopir. Pembatasan hak akses dilakukan di setiap kelompok route berdasarkan peran, dan dibaca dari basis data pada setiap permintaan sehingga penonaktifan akun atau pencabutan persetujuan sopir langsung berlaku.
+API menyediakan **59 endpoint**: 20 untuk autentikasi, katalog, dan pelanggan; 31 untuk admin; dan 8 untuk sopir. Pembatasan hak akses dilakukan di setiap kelompok route berdasarkan peran, dan dibaca dari basis data pada setiap permintaan sehingga penonaktifan akun atau pencabutan persetujuan sopir langsung berlaku.
 
 | Kelompok | Fungsi utama |
 |---|---|
 | Autentikasi dan profil | Daftar, login, logout, profil, ganti kata sandi (sesi lain dicabut) |
-| Pelanggan | Katalog dan ketersediaan, estimasi biaya, pemesanan, unggah bukti pembayaran, pembatalan, riwayat |
-| Admin (30) | Dashboard; daftar dan detail pesanan; verifikasi, penolakan, dan pelunasan pembayaran; penugasan sopir; konfirmasi jemput; laporan kondisi; pengembalian dan denda; pembatalan; CRUD armada, sopir, penyewa; rekap bulanan |
+| Pelanggan | Katalog dan ketersediaan, estimasi biaya, pemesanan, unggah bukti pembayaran (DP, deposit, pelunasan, denda), pembatalan, riwayat |
+| Admin (31) | Dashboard; daftar dan detail pesanan; verifikasi, penolakan, dan pelunasan pembayaran; pengembalian deposit; penugasan sopir; konfirmasi jemput; laporan kondisi; pengembalian dan denda; pembatalan; CRUD armada, sopir, penyewa; rekap bulanan |
 | Sopir (8) | Status tersedia/libur; tawaran (terima atau tolak); tugas aktif dan riwayat; laporan kondisi dengan foto |
 
 Aturan bisnis utama yang diimplementasikan:
@@ -158,7 +158,7 @@ Daftar lengkap ada pada `PENGUJIAN.md` bagian 5. Temuan 1, 2, 4, dan 5 ditemukan
 **[sesuaikan dengan tujuan penelitian final]**
 
 1. Telah dibangun aplikasi mobile berbasis Flutter yang melayani tiga peran: pelanggan memesan dan membayar, admin memverifikasi pembayaran serta mengelola pesanan, armada, sopir, dan penyewa, dan sopir menerima atau menolak tugas serta melaporkan kondisi kendaraan.
-2. Telah dibangun RESTful API berbasis Laravel dengan autentikasi Sanctum dan pembatasan hak akses berdasarkan peran, terdiri dari 58 endpoint, yang menghubungkan aplikasi dengan basis data MySQL.
+2. Telah dibangun RESTful API berbasis Laravel dengan autentikasi Sanctum dan pembatasan hak akses berdasarkan peran, terdiri dari 59 endpoint, yang menghubungkan aplikasi dengan basis data MySQL.
 3. Berdasarkan pengujian black box terhadap 132 kasus uji (107 tes otomatis API, 145 tes otomatis aplikasi, dan 25 langkah uji manual), seluruh fungsi berjalan sesuai harapan. Pengujian juga menemukan dan menutup 14 temuan selama pengembangan.
 4. Sistem mengurangi risiko kesalahan pencatatan dengan menjalankan aturan bisnis secara otomatis (pemeriksaan bentrok jadwal, perhitungan biaya, uang muka, dan denda) serta memperjelas koordinasi antara admin dan sopir.
 

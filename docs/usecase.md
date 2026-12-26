@@ -53,23 +53,23 @@ Mermaid tidak menyediakan diagram use case bawaan, sehingga notasi UML dipetakan
 | UC5 | Melihat Katalog dan Detail Mobil | Pelanggan | Pelanggan menelusuri, mencari, dan memfilter daftar mobil serta melihat detailnya. |
 | UC6 | Mengecek Ketersediaan dan Estimasi Biaya | Pelanggan | Pelanggan memilih tanggal sewa lalu melihat mobil yang tersedia dan perkiraan biaya serta uang muka. |
 | UC7 | Memesan Mobil | Pelanggan, Admin (atas nama pelanggan; situs web) | Pelanggan membuat pesanan satu atau beberapa mobil, dengan atau tanpa sopir. Admin dapat membuat pesanan yang sama atas nama pelanggan yang datang langsung; batas mulai sewa 3 jam hanya berlaku untuk pelanggan. |
-| UC8 | Mengunggah Bukti Pembayaran | Pelanggan | Pelanggan mengunggah foto bukti pembayaran uang muka, pelunasan, atau denda. |
+| UC8 | Mengunggah Bukti Pembayaran | Pelanggan | Pelanggan mengunggah foto bukti pembayaran uang muka, deposit jaminan, pelunasan, atau denda. |
 | UC9 | Melihat Pesanan dan Riwayat | Pelanggan | Pelanggan memantau status pesanan aktif, tagihan, dan riwayat pesanan. |
 | UC10 | Membatalkan Pesanan | Pelanggan, Admin | Pesanan berstatus *Booked* dibatalkan; pelanggan hanya selama uang muka belum terverifikasi. |
 | **Admin** | | | |
-| UC11 | Melihat Dashboard | Admin | Admin melihat hal yang perlu ditindak serta ringkasan pesanan, armada, dan sopir. |
+| UC11 | Melihat Dashboard | Admin | Admin melihat hal yang perlu ditindak, ringkasan pesanan, armada, dan sopir, serta grafik perbandingan pendapatan enam bulan terakhir. |
 | UC12 | Memantau Pesanan | Admin | Admin mencari, memfilter, dan melihat rincian pesanan. |
 | UC13 | Memverifikasi Pembayaran | Admin | Admin memeriksa bukti unggahan pelanggan lalu menyatakan pembayaran lunas. |
 | UC14 | Menolak Bukti Pembayaran | Admin | Admin menolak bukti yang tidak sesuai beserta alasannya agar pelanggan mengunggah ulang. |
 | UC15 | Mencatat Pembayaran Langsung | Admin | Admin mencatat pembayaran yang diterima langsung (tunai, transfer, atau QRIS) tanpa bukti unggahan. |
 | UC16 | Menugaskan Sopir | Admin | Admin menawarkan tugas unit bersopir kepada sopir yang tersedia. |
 | UC17 | Mengonfirmasi Jemput Kendaraan | Admin | Admin mengonfirmasi kendaraan diserahkan kepada pelanggan setelah uang muka lunas. |
-| UC18 | Mencatat Pengembalian dan Denda | Admin | Admin mencatat kendaraan kembali; denda keterlambatan dihitung otomatis. |
+| UC18 | Mencatat Pengembalian dan Denda | Admin | Admin mencatat kendaraan kembali; denda keterlambatan dihitung otomatis, memotong deposit ditahan lebih dulu, mengirim surel pemberitahuan denda, dan admin menandai pengembalian sisa deposit. |
 | UC19 | Melaporkan Kondisi Kendaraan | Admin, Sopir | Kondisi kendaraan sebelum dan sesudah sewa dicatat beserta foto. |
 | UC20 | Mengelola Armada | Admin | Admin menambah, mengubah, mengatur status, dan menonaktifkan mobil; mobil yang belum pernah disewa juga dapat dihapus pada aplikasi mobile. |
 | UC21 | Mengelola Sopir | Admin | Admin menambah dan mengubah akun sopir serta menonaktifkannya. |
 | UC22 | Mengelola Penyewa | Admin | Admin menambah, mengubah, dan menonaktifkan data penyewa pada situs web. |
-| UC23 | Melihat Rekap Bulanan | Admin | Admin melihat rekap pesanan, pendapatan, dan pemakaian armada per bulan. Admin juga dapat mengunduh laporan penyewaan dalam bentuk PDF. |
+| UC23 | Melihat Rekap Bulanan | Admin | Admin melihat rekap pesanan, pendapatan di luar deposit, pemakaian armada, dan grafik perbandingan pendapatan 12 bulan per tahun. Admin juga dapat mengunduh laporan penyewaan dalam bentuk PDF. |
 | **Sopir** | | | |
 | UC24 | Mengatur Status Ketersediaan | Sopir | Sopir menandai dirinya tersedia atau libur. |
 | UC25 | Melihat Tawaran Tugas | Sopir | Sopir melihat tawaran tugas yang masih terbuka. |
@@ -280,8 +280,8 @@ Lima use case berikut adalah fitur utama yang menghubungkan tiga aktor dan dijad
 | **Aktor** | Pelanggan |
 | **Tujuan** | Membuat pesanan sewa satu atau beberapa mobil untuk periode tertentu. |
 | **Prasyarat** | Pelanggan sudah login dan profil (alamat, nomor HP, asal kota) sudah lengkap. |
-| **Kondisi akhir (sukses)** | Pesanan tersimpan berstatus *Booked*; tagihan uang muka (50% total) terbentuk lengkap dengan batas pembayaran. |
-| **Alur utama** | 1. Pelanggan memilih mobil dan mengisi tanggal sewa, tanggal kembali, serta pilihan dengan atau tanpa sopir. 2. Sistem mengecek jadwal dan menampilkan estimasi biaya serta uang muka (UC6). 3. Pelanggan mengisi asal kota dan jaminan, lalu menekan Pesan. 4. Sistem memeriksa ulang ketersediaan, menyimpan pesanan, dan membentuk tagihan uang muka. 5. Sistem menampilkan pesanan beserta batas pembayaran. |
+| **Kondisi akhir (sukses)** | Pesanan tersimpan berstatus *Booked*; tagihan uang muka (50% total) terbentuk lengkap dengan batas pembayaran, beserta tagihan deposit jaminan per kelas bila memilih opsi deposit. |
+| **Alur utama** | 1. Pelanggan memilih mobil dan mengisi tanggal sewa, tanggal kembali, serta pilihan dengan atau tanpa sopir. 2. Sistem mengecek jadwal dan menampilkan estimasi biaya, uang muka, serta nominal deposit (UC6). 3. Pelanggan mengisi asal kota dan jaminan, lalu menekan Pesan. 4. Sistem memeriksa ulang ketersediaan dan kesesuaian jaminan, menyimpan pesanan, dan membentuk tagihan uang muka (serta tagihan deposit bila memilih opsi deposit). 5. Sistem menampilkan pesanan beserta batas pembayaran. |
 | **Alur alternatif** | A1. Profil belum lengkap → sistem meminta pelanggan melengkapinya dahulu. A2. Waktu sewa kurang dari 3 jam dari sekarang, atau tanggal kembali tidak setelah tanggal sewa → pesanan ditolak dengan pesan kesalahan. A3. Mobil tidak tersedia atau jadwalnya bentrok → pesanan ditolak; bila salah satu mobil dalam pesanan banyak mobil bentrok, seluruh pesanan dibatalkan. |
 | **Aturan bisnis** | Biaya = tarif × jumlah hari (dibulatkan ke atas per 24 jam); uang muka 50%. |
 
@@ -292,7 +292,7 @@ Lima use case berikut adalah fitur utama yang menghubungkan tiga aktor dan dijad
 | **Aktor** | Admin |
 | **Tujuan** | Menyatakan pembayaran pelanggan sah dan lunas. |
 | **Prasyarat** | Admin sudah login; pelanggan sudah mengunggah bukti (status pembayaran *Menunggu verifikasi*). |
-| **Kondisi akhir (sukses)** | Pembayaran berstatus *Lunas* dan pencatatnya tersimpan. Bila yang diverifikasi uang muka, tagihan pelunasan terbentuk; invoice dikirim ke surel pelanggan. |
+| **Kondisi akhir (sukses)** | Pembayaran berstatus *Lunas* dan pencatatnya tersimpan. Bila yang diverifikasi uang muka, tagihan pelunasan terbentuk; bila deposit, status deposit menjadi *Ditahan*; invoice PDF dikirim ke surel pelanggan melalui antrean latar belakang. |
 | **Alur utama** | 1. Admin membuka pembayaran yang menunggu verifikasi. 2. Sistem menampilkan rincian dan foto bukti. 3. Admin memeriksa bukti lalu memilih Verifikasi dan mengonfirmasi. 4. Sistem mengubah status menjadi lunas, membentuk tagihan pelunasan (untuk uang muka), dan mengirim invoice. |
 | **Alur alternatif** | A1 (UC14). Bukti tidak sesuai → admin menolak dengan alasan; status kembali *Belum dibayar* dan pelanggan dapat mengunggah ulang. A2 (UC15). Pembayaran diterima langsung → admin mencatatnya lunas tanpa bukti. A3. Pembayaran tidak lagi menunggu verifikasi atau pesanan sudah dibatalkan → sistem menolak dengan pesan. A4. Invoice gagal terkirim → pembayaran tetap lunas dan admin diberi tahu. |
 
@@ -326,8 +326,8 @@ Lima use case berikut adalah fitur utama yang menghubungkan tiga aktor dan dijad
 | **Aktor** | Admin |
 | **Tujuan** | Mencatat kendaraan sudah kembali dan menghitung denda keterlambatan. |
 | **Prasyarat** | Unit sudah dijemput (status *Ongoing*) dan belum pernah dicatat pengembaliannya. |
-| **Kondisi akhir (sukses)** | Pengembalian tercatat; unit selesai; pesanan *Done* bila seluruh unit sudah kembali; mobil berstatus *Maintenance* (kondisi baik) atau *Rusak*; sopir kembali tersedia; denda tertagih. |
-| **Alur utama** | 1. Admin membuka unit dan memilih Catat pengembalian. 2. Admin mengisi waktu kembali sebenarnya, kondisi, catatan, dan foto. 3. Aplikasi menampilkan pratinjau denda; admin mengonfirmasi. 4. Sistem menghitung keterlambatan (Rp50.000 per jam yang sudah dimulai), menambahkannya ke tagihan pelunasan (atau membuat tagihan denda terpisah bila pelunasan sudah lunas), lalu memperbarui status unit, pesanan, mobil, dan sopir. |
+| **Kondisi akhir (sukses)** | Pengembalian tercatat; unit selesai; pesanan *Done* bila seluruh unit sudah kembali; mobil berstatus *Maintenance* (kondisi baik) atau *Rusak*; sopir kembali tersedia; denda memotong deposit ditahan lebih dulu lalu selisihnya ditagihkan dan surel pemberitahuan denda dikirim ke pelanggan. |
+| **Alur utama** | 1. Admin membuka unit dan memilih Catat pengembalian. 2. Admin mengisi waktu kembali sebenarnya, kondisi, catatan, dan foto. 3. Aplikasi menampilkan pratinjau denda; admin mengonfirmasi. 4. Sistem menghitung keterlambatan (Rp50.000 per jam yang sudah dimulai), memotong deposit ditahan lebih dulu lalu menambahkan selisihnya ke tagihan pelunasan (atau membuat tagihan denda terpisah bila pelunasan sudah lunas), mengirim surel pemberitahuan denda ke pelanggan, serta memperbarui status unit, pesanan, mobil, dan sopir. |
 | **Alur alternatif** | A1. Waktu kembali sebelum tanggal sewa → ditolak. A2. Unit belum dijemput atau sudah dikembalikan → ditolak. |
 
 ---

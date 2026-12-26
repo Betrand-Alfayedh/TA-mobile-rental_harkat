@@ -26,7 +26,7 @@
 <rect x="52" y="830" width="1096" height="74" fill="none" stroke="#6b6b6b" stroke-width="1.2"/>
 <path d="M52,830 H90 V841 L83,848 H52 Z" fill="#e8f4e0" stroke="#6b6b6b" stroke-width="1.1"/>
 <text x="58" y="843" font-weight="700" font-size="11.5" fill="#333">opt</text>
-<text x="60" y="862" font-size="11.5" fill="#333">[Pembayaran uang muka]</text>
+<text x="60" y="862" font-size="11.5" fill="#333">[Pembayaran uang muka atau deposit jaminan]</text>
 <line x1="52" y1="1150" x2="1148" y2="1150" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="6 4"/>
 <text x="60" y="1166" font-size="11.5" fill="#333">[Invoice terkirim]</text>
 <rect x="52" y="1012" width="1096" height="258" fill="none" stroke="#6b6b6b" stroke-width="1.2"/>
@@ -60,8 +60,8 @@
 <text x="475.0" y="488" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">POST</text>
 <text x="475.0" y="502" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">/api/admin/pembayaran/{id}/verifikasi()</text>
 <line x1="606" y1="558" x2="844" y2="558" stroke="#5b6785" stroke-width="1.1" marker-end="url(#fa)"/>
-<text x="725.0" y="538" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengambil pembayaran beserta</text>
-<text x="725.0" y="552" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">pesanan()</text>
+<text x="725.0" y="538" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengunci pembayaran dan pesanan</text>
+<text x="725.0" y="552" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">dalam transaksi()</text>
 <line x1="594" y1="676" x2="356" y2="676" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#fa)"/>
 <text x="475.0" y="628" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">422 &#x27;Pembayaran ini tidak dalam</text>
 <text x="475.0" y="642" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">status menunggu verifikasi.&#x27; atau</text>
@@ -74,11 +74,11 @@
 <text x="725.0" y="790" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengubah status menjadi Lunas dan</text>
 <text x="725.0" y="804" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">mencatat admin()</text>
 <line x1="606" y1="886" x2="844" y2="886" stroke="#5b6785" stroke-width="1.1" marker-end="url(#fa)"/>
-<text x="725.0" y="880" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Membuat tagihan pelunasan (satu kali)</text>
+<text x="725.0" y="880" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Buat tagihan pelunasan (DP) / ubah status deposit jadi Ditahan (deposit)</text>
 <path d="M612,932 H648 V948 H614" fill="none" stroke="#5b6785" stroke-width="1.1" marker-end="url(#fa)"/>
 <text x="656" y="932" font-size="11.5" fill="#333">Membuat invoice PDF()</text>
 <line x1="606" y1="992" x2="1094" y2="992" stroke="#5b6785" stroke-width="1.1" marker-end="url(#fa)"/>
-<text x="850.0" y="986" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengirim invoice ke surel pelanggan()</text>
+<text x="850.0" y="986" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Memasukkan pengiriman invoice PDF ke antrean surel (Laravel Queue)()</text>
 <line x1="594" y1="1082" x2="356" y2="1082" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#fa)"/>
 <text x="475.0" y="1062" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">200 dengan penanda invoice belum</text>
 <text x="475.0" y="1076" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">terkirim()</text>

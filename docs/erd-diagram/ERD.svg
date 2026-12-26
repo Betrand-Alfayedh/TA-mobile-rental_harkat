@@ -46,9 +46,9 @@
 <line x1="805.6" y1="700.0" x2="819.6" y2="700.0" stroke="#5b6785" stroke-width="1.2"/>
 <line x1="805.6" y1="700.0" x2="819.6" y2="693.0" stroke="#5b6785" stroke-width="1.2"/>
 <line x1="800.6" y1="707.0" x2="800.6" y2="693.0" stroke="#5b6785" stroke-width="1.2"/>
-<polyline points="546.5,932.0 546.5,1105.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
-<line x1="553.5" y1="940.0" x2="539.5" y2="940.0" stroke="#5b6785" stroke-width="1.2"/>
-<line x1="553.5" y1="946.0" x2="539.5" y2="946.0" stroke="#5b6785" stroke-width="1.2"/>
+<polyline points="546.5,956.0 546.5,1105.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
+<line x1="553.5" y1="964.0" x2="539.5" y2="964.0" stroke="#5b6785" stroke-width="1.2"/>
+<line x1="553.5" y1="970.0" x2="539.5" y2="970.0" stroke="#5b6785" stroke-width="1.2"/>
 <line x1="546.5" y1="1091.0" x2="539.5" y2="1105.0" stroke="#5b6785" stroke-width="1.2"/>
 <line x1="546.5" y1="1091.0" x2="546.5" y2="1105.0" stroke="#5b6785" stroke-width="1.2"/>
 <line x1="546.5" y1="1091.0" x2="553.5" y2="1105.0" stroke="#5b6785" stroke-width="1.2"/>
@@ -172,7 +172,7 @@
 <text x="73.6" y="1473.0" fill="#333">+</text><text x="89.6" y="1473.0" fill="#222">PK_supirs(BIGINT)</text>
 </g>
 <g transform="translate(-5.6,0.0)">
-<rect x="72.0" y="60.0" width="197.2" height="177.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="72.0" y="60.0" width="197.2" height="194.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
 <text x="170.6" y="80.0" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">tipe_mobils</text>
 <rect x="245.20000000000005" y="68" width="14" height="13" fill="#fff" stroke="#3b4ba8" stroke-width="1"/><rect x="245.20000000000005" y="68" width="14" height="3.5" fill="#3b4ba8"/><line x1="247.20000000000005" y1="75" x2="257.20000000000005" y2="75" stroke="#3b4ba8" stroke-width="0.8"/><line x1="247.20000000000005" y1="78" x2="257.20000000000005" y2="78" stroke="#3b4ba8" stroke-width="0.8"/>
 <line x1="72.0" y1="90.0" x2="269.2" y2="90.0" stroke="#7479b0" stroke-width="1"/>
@@ -180,11 +180,12 @@
 <text x="78.0" y="127.0" fill="#333">*PK</text>
 <text x="106.0" y="127.0" fill="#222">id: BIGINT</text>
 <text x="106.0" y="144.0" fill="#222">nama_tipe: VARCHAR(255)</text>
-<text x="106.0" y="161.0" fill="#222">created_at: TIMESTAMP</text>
-<text x="106.0" y="178.0" fill="#222">updated_at: TIMESTAMP</text>
-<line x1="72.0" y1="186.0" x2="269.2" y2="186.0" stroke="#7479b0" stroke-width="1"/>
-<text x="86.0" y="206.0" font-size="11" fill="#555">«PK»</text>
-<text x="80.0" y="223.0" fill="#333">+</text><text x="96.0" y="223.0" fill="#222">PK_tipe_mobils(BIGINT)</text>
+<text x="106.0" y="161.0" fill="#222">nominal_deposit: BIGINT</text>
+<text x="106.0" y="178.0" fill="#222">created_at: TIMESTAMP</text>
+<text x="106.0" y="195.0" fill="#222">updated_at: TIMESTAMP</text>
+<line x1="72.0" y1="203.0" x2="269.2" y2="203.0" stroke="#7479b0" stroke-width="1"/>
+<text x="86.0" y="223.0" font-size="11" fill="#555">«PK»</text>
+<text x="80.0" y="240.0" fill="#333">+</text><text x="96.0" y="240.0" fill="#222">PK_tipe_mobils(BIGINT)</text>
 </g>
 <g transform="translate(-101.3,0.0)">
 <rect x="501.2" y="60.0" width="293.2" height="270.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
@@ -258,31 +259,34 @@
 <text x="1543.6" y="310.0" fill="#333">+</text><text x="1559.6" y="310.0" fill="#222">PK_mobil_images(BIGINT)</text>
 </g>
 <g transform="translate(-101.3,-39.0)">
-<rect x="536.4" y="599.0" width="222.8" height="372.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="536.4" y="599.0" width="222.8" height="396.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
 <text x="647.8" y="619.0" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">bookings</text>
 <rect x="735.2" y="607" width="14" height="13" fill="#fff" stroke="#3b4ba8" stroke-width="1"/><rect x="735.2" y="607" width="14" height="3.5" fill="#3b4ba8"/><line x1="737.2" y1="614" x2="747.2" y2="614" stroke="#3b4ba8" stroke-width="0.8"/><line x1="737.2" y1="617" x2="747.2" y2="617" stroke="#3b4ba8" stroke-width="0.8"/>
 <line x1="536.4" y1="629.0" x2="759.2" y2="629.0" stroke="#7479b0" stroke-width="1"/>
 <text x="558.4" y="645.0" font-size="11" fill="#555">«column»</text>
-<text x="542.4" y="666.0" fill="#333">*PK</text>
-<text x="570.4" y="666.0" fill="#222">id: BIGINT</text>
-<text x="542.4" y="683.0" fill="#333">FK</text>
-<text x="570.4" y="683.0" fill="#222">user_id: BIGINT</text>
-<text x="570.4" y="700.0" fill="#222">tanggal_booking: DATETIME</text>
-<text x="570.4" y="717.0" fill="#222">asal_kota: TINYINT</text>
-<text x="570.4" y="734.0" fill="#222">nama_kota: VARCHAR(255)</text>
-<text x="570.4" y="751.0" fill="#222">status: TINYINT</text>
-<text x="570.4" y="768.0" fill="#222">jaminan: TINYINT</text>
-<text x="570.4" y="785.0" fill="#222">uang_muka: DECIMAL(15,2)</text>
-<text x="570.4" y="802.0" fill="#222">total_harga: DECIMAL(15,2)</text>
-<text x="570.4" y="819.0" fill="#222">created_at: TIMESTAMP</text>
-<text x="570.4" y="836.0" fill="#222">updated_at: TIMESTAMP</text>
-<line x1="536.4" y1="844.0" x2="759.2" y2="844.0" stroke="#7479b0" stroke-width="1"/>
-<text x="550.4" y="864.0" font-size="11" fill="#555">«FK»</text>
-<text x="544.4" y="881.0" fill="#333">+</text><text x="560.4" y="881.0" fill="#222">FK_bookings_users(BIGINT)</text>
-<text x="550.4" y="899.0" font-size="11" fill="#555">«index»</text>
-<text x="544.4" y="916.0" fill="#333">+</text><text x="560.4" y="916.0" fill="#222">IXFK_bookings_users(BIGINT)</text>
-<text x="550.4" y="934.0" font-size="11" fill="#555">«PK»</text>
-<text x="544.4" y="951.0" fill="#333">+</text><text x="560.4" y="951.0" fill="#222">PK_bookings(BIGINT)</text>
+<text x="542.4" y="665.0" fill="#333">*PK</text>
+<text x="570.4" y="665.0" fill="#222">id: BIGINT</text>
+<text x="542.4" y="680.0" fill="#333">FK</text>
+<text x="570.4" y="680.0" fill="#222">user_id: BIGINT</text>
+<text x="570.4" y="695.0" fill="#222">tanggal_booking: DATETIME</text>
+<text x="570.4" y="710.0" fill="#222">asal_kota: TINYINT</text>
+<text x="570.4" y="725.0" fill="#222">nama_kota: VARCHAR(255)</text>
+<text x="570.4" y="740.0" fill="#222">status: TINYINT</text>
+<text x="570.4" y="755.0" fill="#222">jaminan: TINYINT</text>
+<text x="570.4" y="770.0" fill="#222">uang_muka: DECIMAL(15,2)</text>
+<text x="570.4" y="785.0" fill="#222">nominal_deposit: BIGINT</text>
+<text x="570.4" y="800.0" fill="#222">potongan_deposit: BIGINT</text>
+<text x="570.4" y="815.0" fill="#222">status_deposit: TINYINT</text>
+<text x="570.4" y="830.0" fill="#222">total_harga: DECIMAL(15,2)</text>
+<text x="570.4" y="845.0" fill="#222">created_at: TIMESTAMP</text>
+<text x="570.4" y="860.0" fill="#222">updated_at: TIMESTAMP</text>
+<line x1="536.4" y1="868.0" x2="759.2" y2="868.0" stroke="#7479b0" stroke-width="1"/>
+<text x="550.4" y="888.0" font-size="11" fill="#555">«FK»</text>
+<text x="544.4" y="905.0" fill="#333">+</text><text x="560.4" y="905.0" fill="#222">FK_bookings_users(BIGINT)</text>
+<text x="550.4" y="923.0" font-size="11" fill="#555">«index»</text>
+<text x="544.4" y="940.0" fill="#333">+</text><text x="560.4" y="940.0" fill="#222">IXFK_bookings_users(BIGINT)</text>
+<text x="550.4" y="958.0" font-size="11" fill="#555">«PK»</text>
+<text x="544.4" y="975.0" fill="#333">+</text><text x="560.4" y="975.0" fill="#222">PK_bookings(BIGINT)</text>
 </g>
 <g transform="translate(-181.2,-39.0)">
 <rect x="1000.8" y="599.0" width="286.8" height="440.0" fill="url(#gt)" stroke="#7479b0" stroke-width="1.2" filter="url(#sh)"/>
@@ -466,8 +470,8 @@
 <text x="357.4" y="680.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">«FK»</text>
 <text x="738.8" y="696.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">(booking_id = id)</text>
 <text x="738.8" y="710.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">«FK»</text>
-<text x="546.5" y="985.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">(booking_id = id)</text>
-<text x="546.5" y="999.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">«FK»</text>
+<text x="546.5" y="1012.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">(booking_id = id)</text>
+<text x="546.5" y="1026.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">«FK»</text>
 <text x="165.0" y="1006.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">(user_id = id)</text>
 <text x="165.0" y="1020.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">«FK»</text>
 <text x="760.0" y="1030.0" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">(supir_id = id)</text>

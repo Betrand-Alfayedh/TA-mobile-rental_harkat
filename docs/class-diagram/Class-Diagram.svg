@@ -8,7 +8,7 @@
 <polyline points="522.0,270.0 602.0,270.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="775.0,245.0 855.0,245.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="1028.0,245.0 1108.0,245.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
-<polyline points="407.0,334.0 407.0,430.0" fill="none" stroke="#5b6785" stroke-width="1.1"/><polygon points="407.0,334.0 402.0,343.0 407.0,352.0 412.0,343.0" fill="#5b6785" stroke="#5b6785" stroke-width="1"/>
+<polyline points="407.0,366.0 407.0,430.0" fill="none" stroke="#5b6785" stroke-width="1.1"/><polygon points="407.0,366.0 402.0,375.0 407.0,384.0 412.0,375.0" fill="#5b6785" stroke="#5b6785" stroke-width="1"/>
 <polyline points="503.0,480.0 583.0,480.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="213.0,540.0 311.0,540.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="819.0,470.0 899.0,470.0" fill="none" stroke="#5b6785" stroke-width="1.1"/><polygon points="819.0,470.0 828.0,475.0 837.0,470.0 828.0,465.0" fill="#5b6785" stroke="#5b6785" stroke-width="1"/>
@@ -19,7 +19,7 @@
 <polyline points="485.0,430.0 485.0,402.0 1194.5,402.0 1194.5,278.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="126.0,144.0 126.0,180.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
 <polyline points="345.0,112.0 345.0,180.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
-<polyline points="497.0,96.0 497.0,180.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
+<polyline points="497.0,128.0 497.0,180.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
 <polyline points="1194.0,128.0 1194.0,180.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
 <polyline points="126.0,622.0 126.0,588.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
 <polyline points="206.0,731.0 289.0,731.0" fill="none" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#pt)"/>
@@ -35,7 +35,7 @@
 <text x="48" y="299" fill="#8a6d3b">+</text><text x="61" y="299" fill="#3a3a3a">metode_pembayaran: int</text>
 <text x="48" y="315" fill="#8a6d3b">+</text><text x="61" y="315" fill="#3a3a3a">foto_bukti: string</text>
 <text x="48" y="331" fill="#8a6d3b">+</text><text x="61" y="331" fill="#3a3a3a">jatuh_tempo: datetime</text>
-<rect x="293" y="180" width="229" height="154" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="293" y="180" width="229" height="186" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="407.5" y="197" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">Booking</text>
 <line x1="293" y1="204" x2="522" y2="204" stroke="#b8a99a"/>
 <text x="301" y="219" fill="#8a6d3b">+</text><text x="314" y="219" fill="#3a3a3a">id: int</text>
@@ -43,9 +43,11 @@
 <text x="301" y="251" fill="#8a6d3b">+</text><text x="314" y="251" fill="#3a3a3a">tanggal_booking: datetime</text>
 <text x="301" y="267" fill="#8a6d3b">+</text><text x="314" y="267" fill="#3a3a3a">status: int</text>
 <text x="301" y="283" fill="#8a6d3b">+</text><text x="314" y="283" fill="#3a3a3a">uang_muka: decimal</text>
-<text x="301" y="299" fill="#8a6d3b">+</text><text x="314" y="299" fill="#3a3a3a">total_harga: decimal</text>
-<line x1="293" y1="305" x2="522" y2="305" stroke="#b8a99a"/>
-<text x="301" y="320" fill="#8a6d3b">+</text><text x="314" y="320" fill="#3a3a3a">canBeCanceledByCustomer(): bool</text>
+<text x="301" y="299" fill="#8a6d3b">+</text><text x="314" y="299" fill="#3a3a3a">nominal_deposit: int</text>
+<text x="301" y="315" fill="#8a6d3b">+</text><text x="314" y="315" fill="#3a3a3a">status_deposit: int</text>
+<text x="301" y="331" fill="#8a6d3b">+</text><text x="314" y="331" fill="#3a3a3a">total_harga: decimal</text>
+<line x1="293" y1="337" x2="522" y2="337" stroke="#b8a99a"/>
+<text x="301" y="352" fill="#8a6d3b">+</text><text x="314" y="352" fill="#3a3a3a">canBeCanceledByCustomer(): bool</text>
 <rect x="311" y="430" width="192" height="186" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="407.0" y="447" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">BookingDetail</text>
 <line x1="311" y1="454" x2="503" y2="454" stroke="#b8a99a"/>
@@ -131,11 +133,12 @@
 <text x="907" y="469" fill="#8a6d3b">+</text><text x="920" y="469" fill="#3a3a3a">id: int</text>
 <text x="907" y="485" fill="#8a6d3b">+</text><text x="920" y="485" fill="#3a3a3a">mobil_id: int</text>
 <text x="907" y="501" fill="#8a6d3b">+</text><text x="920" y="501" fill="#3a3a3a">image_path: string</text>
-<rect x="840" y="674" width="141" height="66" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
-<text x="910.5" y="691" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">TipeMobil</text>
-<line x1="840" y1="698" x2="981" y2="698" stroke="#b8a99a"/>
+<rect x="840" y="674" width="160" height="82" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
+<text x="920.0" y="691" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">TipeMobil</text>
+<line x1="840" y1="698" x2="1000" y2="698" stroke="#b8a99a"/>
 <text x="848" y="713" fill="#8a6d3b">+</text><text x="861" y="713" fill="#3a3a3a">id: int</text>
 <text x="848" y="729" fill="#8a6d3b">+</text><text x="861" y="729" fill="#3a3a3a">nama_tipe: string</text>
+<text x="848" y="745" fill="#8a6d3b">+</text><text x="861" y="745" fill="#3a3a3a">nominal_deposit: int</text>
 <rect x="30" y="34" width="192" height="110" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="126.0" y="50" text-anchor="middle" font-size="10.5" fill="#555">«Service»</text>
 <text x="126.0" y="63" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">PembayaranService</text>
@@ -150,11 +153,13 @@
 <line x1="265" y1="70" x2="406" y2="70" stroke="#b8a99a"/>
 <text x="273" y="85" fill="#8a6d3b">+</text><text x="286" y="85" fill="#3a3a3a">create(): Booking</text>
 <text x="273" y="101" fill="#8a6d3b">+</text><text x="286" y="101" fill="#3a3a3a">cancel(): void</text>
-<rect x="430" y="34" width="135" height="62" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
-<text x="497.5" y="50" text-anchor="middle" font-size="10.5" fill="#555">«Service»</text>
-<text x="497.5" y="63" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">RekapService</text>
-<line x1="430" y1="70" x2="565" y2="70" stroke="#b8a99a"/>
+<rect x="430" y="34" width="160" height="94" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
+<text x="510.0" y="50" text-anchor="middle" font-size="10.5" fill="#555">«Service»</text>
+<text x="510.0" y="63" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">RekapService</text>
+<line x1="430" y1="70" x2="590" y2="70" stroke="#b8a99a"/>
 <text x="438" y="85" fill="#8a6d3b">+</text><text x="451" y="85" fill="#3a3a3a">bulanan(): array</text>
+<text x="438" y="101" fill="#8a6d3b">+</text><text x="451" y="101" fill="#3a3a3a">trenBulanan(): array</text>
+<text x="438" y="117" fill="#8a6d3b">+</text><text x="451" y="117" fill="#3a3a3a">trenTahunan(): array</text>
 <rect x="40" y="362" width="204" height="62" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="142.0" y="378" text-anchor="middle" font-size="10.5" fill="#555">«Service»</text>
 <text x="142.0" y="391" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">JemputService</text>
@@ -185,7 +190,7 @@
 <text x="849.0" y="240.0" text-anchor="end" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..1</text>
 <text x="1034.0" y="240.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
 <text x="1102.0" y="240.0" text-anchor="end" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
-<text x="413.0" y="362.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
+<text x="413.0" y="394.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
 <text x="413.0" y="424.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1..*</text>
 <text x="509.0" y="475.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
 <text x="577.0" y="475.0" text-anchor="end" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>

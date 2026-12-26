@@ -21,7 +21,7 @@
 <rect x="1094" y="1390.0" width="12" height="16.0" fill="#d6eff2" stroke="#8aa1a8" stroke-width="1"/>
 <rect x="94" y="164.0" width="12" height="1204.0" fill="#fdecd0" stroke="#8aa1a8" stroke-width="1"/>
 <line x1="40" y1="672" x2="1160" y2="672" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="6 4"/>
-<text x="48" y="688" font-size="11.5" fill="#333">[Masukan tidak valid (sewa kurang dari 3 jam lagi, kembali tidak setelah sewa, mobil ganda)]</text>
+<text x="48" y="688" font-size="11.5" fill="#333">[Masukan tidak valid (sewa &lt; 3 jam lagi, kembali &lt;= sewa, mobil ganda, atau jaminan tidak sesuai)]</text>
 <line x1="40" y1="820" x2="1160" y2="820" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="6 4"/>
 <text x="48" y="836" font-size="11.5" fill="#333">[Masukan valid]</text>
 <line x1="52" y1="1158" x2="1148" y2="1158" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="6 4"/>
@@ -85,8 +85,8 @@
 <text x="225.0" y="1120" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">tersebut tidak tersedia pada tanggal</text>
 <text x="225.0" y="1134" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">yang dipilih()</text>
 <line x1="606" y1="1224" x2="844" y2="1224" stroke="#5b6785" stroke-width="1.1" marker-end="url(#fa)"/>
-<text x="725.0" y="1204" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Menyimpan pesanan (Booked), unit</text>
-<text x="725.0" y="1218" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">sewa, dan tagihan uang muka()</text>
+<text x="725.0" y="1204" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Menyimpan pesanan (Booked), unit sewa,</text>
+<text x="725.0" y="1218" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">tagihan DP, dan deposit (bila ada)()</text>
 <line x1="844" y1="1260" x2="606" y2="1260" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#fa)"/>
 <text x="725.0" y="1254" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Tersimpan()</text>
 <line x1="594" y1="1310" x2="356" y2="1310" stroke="#5b6785" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#fa)"/>
@@ -96,7 +96,7 @@
 <text x="225.0" y="1340" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Menampilkan pesan &#x27;Booking berhasil!</text>
 <text x="225.0" y="1354" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Segera bayar DP&#x27; dan daftar pesanan()</text>
 <line x1="606" y1="1396" x2="1094" y2="1396" stroke="#5b6785" stroke-width="1.1" marker-end="url(#oa)"/>
-<text x="850.0" y="1390" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengirim pengingat pembayaran uang muka (setelah respons terkirim)</text>
+<text x="850.0" y="1390" text-anchor="middle" font-size="11.5" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Mengirim pengingat pembayaran uang muka via antrean (Laravel Queue)</text>
 <circle cx="100" cy="42" r="8" fill="#fff" stroke="#8a7a70" stroke-width="1.2"/><path d="M100,50 V72 M86,58 H114 M100,72 L89,88 M100,72 L111,88" stroke="#8a7a70" stroke-width="1.3" fill="none"/>
 <text x="100" y="104" text-anchor="middle" font-weight="700" font-size="12" fill="#444">Pelanggan</text>
 <circle cx="350" cy="62" r="24" fill="url(#gi)" stroke="#6f8f9a" stroke-width="1.3" filter="url(#sh)"/>
