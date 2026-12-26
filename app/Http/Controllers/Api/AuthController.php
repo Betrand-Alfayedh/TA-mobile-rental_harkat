@@ -140,6 +140,10 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
+        if ($resp = $this->tolakJikaNonaktif($request)) {
+            return $resp;
+        }
+
         $user = $request->user();
 
         return response()->json([
@@ -165,6 +169,10 @@ class AuthController extends Controller
      */
     public function updateProfile(Request $request)
     {
+        if ($resp = $this->tolakJikaNonaktif($request)) {
+            return $resp;
+        }
+
         $user = $request->user();
 
         $validated = $request->validate([
@@ -187,6 +195,8 @@ class AuthController extends Controller
                 'no_hp'     => $user->no_hp,
                 'alamat'    => $user->alamat,
                 'asal_kota' => $user->asal_kota,
+                'role'      => $user->role,
+                'role_name' => $user->role_name,
             ],
         ]);
     }
@@ -198,6 +208,10 @@ class AuthController extends Controller
      */
     public function changePassword(Request $request)
     {
+        if ($resp = $this->tolakJikaNonaktif($request)) {
+            return $resp;
+        }
+
         $request->validate([
             'current_password' => 'required|string',
             'password'         => 'required|string|min:8|confirmed',
@@ -220,6 +234,19 @@ class AuthController extends Controller
             'status'  => true,
             'message' => 'Password berhasil diubah.',
         ]);
+    }
+
+    /** Tolak akses endpoint profil bila akun sudah dinonaktifkan admin. */
+    private function tolakJikaNonaktif(Request $request)
+    {
+        if (! $request->user()?->aktif) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Akun Anda dinonaktifkan. Hubungi admin.',
+            ], 403);
+        }
+
+        return null;
     }
 
     /** Token berkemampuan sesuai peran dan kedaluwarsa dalam 7 hari. */

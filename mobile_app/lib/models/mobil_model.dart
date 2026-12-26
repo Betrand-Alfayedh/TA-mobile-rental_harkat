@@ -3,12 +3,14 @@ import 'sopir_model.dart' show asInt;
 class TipeMobilModel {
   final int id;
   final String namaTipe;
+  final int nominalDeposit;
 
-  const TipeMobilModel({required this.id, required this.namaTipe});
+  const TipeMobilModel({required this.id, required this.namaTipe, this.nominalDeposit = 0});
 
   factory TipeMobilModel.fromJson(Map<String, dynamic> json) => TipeMobilModel(
-        id:       asInt(json['id']),
-        namaTipe: json['nama_tipe'] as String? ?? '',
+        id:             asInt(json['id']),
+        namaTipe:       json['nama_tipe'] as String? ?? '',
+        nominalDeposit: asInt(json['nominal_deposit']),
       );
 }
 
@@ -77,6 +79,10 @@ class MobilModel {
       );
 
   bool get isAvailable => status == 1;
+
+  /// Sesuai aturan server: mobil yang sedang disewa hari ini tetap bisa dipesan untuk tanggal lain;
+  /// hanya unit rusak (0) dan maintenance (4) yang diblokir.
+  bool get bisaDipesan => status != 0 && status != 4;
 
   String get namaLengkap =>
       masterMobil != null ? '${masterMobil!.nama} ($merk)' : merk;

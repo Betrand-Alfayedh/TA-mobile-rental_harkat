@@ -2,30 +2,31 @@
 
 @section('content')
     @php
-        $details = $pelunasan->booking->details;
+        $details = $booking->details;
         $inp = 'mt-1.5 w-full rounded-[10px] border border-hk-line bg-white px-3.5 py-2.5 text-sm';
     @endphp
     <div class="mx-auto max-w-2xl">
-        <a href="{{ route('admin.pengembalian.index') }}" class="text-sm text-hk-mute hover:text-hk-ink">&larr; Kembali ke Pengembalian Mobil</a>
+        <a href="{{ route('admin.pengembalian.index') }}" class="inline-flex items-center gap-1.5 text-sm text-hk-mute hover:text-hk-ink">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Kembali ke Pengembalian Mobil
+        </a>
         <h1 class="mb-6 mt-2 text-2xl">Proses Pengembalian Mobil</h1>
 
-        @if (session('error'))
-            <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>
-        @endif
+        <x-admin.flash />
 
         <div class="panel mb-6">
-            <span class="label">Pesanan</span>
+            <span class="label">Pesanan #{{ $booking->id }}</span>
             <div class="panel-card space-y-4 p-5">
-                <p class="text-sm"><span class="text-hk-mute">Pelanggan</span> &nbsp; <b>{{ $pelunasan->booking->user->name }}</b></p>
+                <p class="text-sm"><span class="text-hk-mute">Pelanggan</span> &nbsp; <b>{{ $booking->user->name }}</b></p>
 
                 <div>
-                    <label for="pilihMobil" class="label">Unit mobil</label>
+                    <label for="pilihMobil" class="label">Unit mobil (sedang disewa)</label>
                     <select id="pilihMobil" class="{{ $inp }}">
                         <option value="">-- Pilih Mobil --</option>
-                        @foreach ($pelunasan->booking->details as $detail)
+                        @foreach ($details as $detail)
                             <option value="{{ $detail->id }}" data-mulai="{{ $detail->tanggal_mulai_format }}"
                                 data-selesai="{{ $detail->tanggal_selesai_iso }}">
-                                {{ $detail->mobil->masterMobil->nama }}
+                                {{ $detail->mobil->nama_mobil }} &middot; {{ $detail->mobil->plat_nomor }}
                             </option>
                         @endforeach
                     </select>
@@ -39,7 +40,9 @@
         </div>
 
         <form action="{{ route('admin.pengembalian.store') }}" method="POST" enctype="multipart/form-data"
-            onsubmit="return confirm('Catat pengembalian kendaraan ini? Tindakan ini tidak dapat dibatalkan.')"
+            data-confirm="Catat pengembalian kendaraan ini? Tindakan ini tidak dapat dibatalkan."
+            data-confirm-title="Simpan pengembalian?"
+            data-confirm-ok="Ya, simpan"
             class="panel">
             @csrf
             <span class="label">Catatan pengembalian</span>

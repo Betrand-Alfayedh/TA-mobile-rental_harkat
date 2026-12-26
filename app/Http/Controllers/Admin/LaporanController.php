@@ -5,58 +5,63 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingDetail;
+use App\Models\Pembayaran;
 use Barryvdh\DomPDF\Facade\Pdf;
-use DB;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
     public function generateLaporanAdmin()
     {
-        // total booking
-        $jumlahBooking = Booking::count();
+        // Pesanan aktif/selesai saja (tidak menghitung booking yang dibatalkan).
+        $jumlahBooking = Booking::where('status', '!=', Booking::STATUS_CANCELED)->count();
 
-        // jumlah mobil yang pernah dibooking
-        $jumlahMobil = BookingDetail::distinct('mobil_id')->count('mobil_id');
+        // Jumlah mobil unik yang pernah disewa (di luar pesanan batal).
+        $jumlahMobil = BookingDetail::where('status', '!=', Booking::STATUS_CANCELED)
+            ->distinct('mobil_id')->count('mobil_id');
 
-        // total pendapatan
-        $totalPendapatan = Booking::sum('total_harga');
+        // Pendapatan kas aktual: hanya pembayaran DP & Pelunasan yang lunas (deposit dikecualikan).
+        $totalPendapatan = (int) Pembayaran::where('status_pembayaran', 1)
+            ->whereIn('jenis', [Pembayaran::JENIS_DP, Pembayaran::JENIS_PELUNASAN])
+            ->sum('jumlah');
 
-        // rata-rata lama sewa
-        $totalHari = BookingDetail::selectRaw('SUM(DATEDIFF(tanggal_kembali, tanggal_sewa)) as total_hari')->value('total_hari');
+        // Rata-rata lama sewa memakai kolom lama_sewa (minimal 1 hari, bukan DATEDIFF yang bisa 0).
+        $totalHari = (int) BookingDetail::where('status', '!=', Booking::STATUS_CANCELED)->sum('lama_sewa');
         $rataRataHari = $jumlahBooking > 0 ? round($totalHari / $jumlahBooking) : 0;
 
-        // mobil paling sering dibooking (sekalian total hari sewa per mobil)
+        $totalNilaiSewaAktif = (int) Booking::where('status', '!=', Booking::STATUS_CANCELED)->sum('total_harga');
+
+        // Mobil paling sering dibooking (di luar pesanan batal, pakai kolom lama_sewa & pakai_supir).
         $mobilPalingSering = BookingDetail::select(
-            'mobil_id',
+            'booking_details.mobil_id',
             DB::raw('COUNT(*) as jumlah'),
-            DB::raw('SUM(DATEDIFF(tanggal_kembali, tanggal_sewa)) as total_hari'),
+            DB::raw('SUM(booking_details.lama_sewa) as total_hari'),
             DB::raw('SUM(
-            CASE 
-                WHEN booking_details.supir_id IS NOT NULL 
-                    THEN mobils.harga_all_in * DATEDIFF(booking_details.tanggal_kembali, booking_details.tanggal_sewa)
-                ELSE mobils.harga_sewa * DATEDIFF(booking_details.tanggal_kembali, booking_details.tanggal_sewa)
+            CASE
+                WHEN booking_details.pakai_supir > 0
+                    THEN mobils.harga_all_in * booking_details.lama_sewa
+                ELSE mobils.harga_sewa * booking_details.lama_sewa
             END
         ) as total_pendapatan')
         )
             ->join('mobils', 'booking_details.mobil_id', '=', 'mobils.id')
-            ->groupBy('mobil_id')
+            ->where('booking_details.status', '!=', Booking::STATUS_CANCELED)
+            ->groupBy('booking_details.mobil_id')
             ->orderByDesc('jumlah')
             ->take(5)
-            ->with('mobil')
+            ->with('mobil.masterMobil')
             ->get();
 
-
-        // cari jumlah booking terbanyak
+        // Cari jumlah booking terbanyak
         $maxBooking = $mobilPalingSering->max('jumlah');
 
-        // ambil semua mobil dengan jumlah terbanyak
+        // Ambil semua mobil dengan jumlah terbanyak
         $mobilTerpopuler = $mobilPalingSering->where('jumlah', $maxBooking);
 
-        // hitung persentase kontribusi tiap mobil
+        // Hitung persentase kontribusi nilai sewa tiap mobil
         foreach ($mobilTerpopuler as $item) {
-            $item->kontribusi = $totalPendapatan > 0
-                ? round(($item->total_pendapatan / $totalPendapatan) * 100, 2)
+            $item->kontribusi = $totalNilaiSewaAktif > 0
+                ? round(($item->total_pendapatan / $totalNilaiSewaAktif) * 100, 2)
                 : 0;
         }
 

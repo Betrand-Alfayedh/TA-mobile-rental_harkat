@@ -50,10 +50,15 @@ class DatabaseSeeder extends Seeder
             Supir::updateOrCreate(['user_id' => $u->id], ['status' => 1, 'status_approval' => 1]);
         }
 
-        // ── Tipe & master mobil ──
+        // ── Tipe & master mobil (deposit flat per kelas kendaraan untuk lepas kunci) ──
         $tipe = [];
-        foreach (['City Car', 'MPV', 'SUV', 'Mini Bus'] as $nama) {
-            $tipe[$nama] = TipeMobil::firstOrCreate(['nama_tipe' => $nama])->id;
+        foreach ([
+            'City Car' => 250000,
+            'MPV'      => 750000,
+            'SUV'      => 1250000,
+            'Mini Bus' => 1750000,
+        ] as $nama => $deposit) {
+            $tipe[$nama] = TipeMobil::updateOrCreate(['nama_tipe' => $nama], ['nominal_deposit' => $deposit])->id;
         }
 
         $master = [];

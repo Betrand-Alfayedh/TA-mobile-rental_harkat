@@ -105,12 +105,12 @@ class BookingProvider extends ChangeNotifier {
   }
 
   // ── Estimate price ─────────────────────────────────────────
-  Future<bool> fetchEstimate(List<Map<String, dynamic>> mobils) async {
+  Future<bool> fetchEstimate(List<Map<String, dynamic>> mobils, {int? jaminan}) async {
     _estimate = null;
     notifyListeners();
 
     try {
-      final res = await ApiService.estimateBooking(mobils);
+      final res = await ApiService.estimateBooking(mobils, jaminan: jaminan);
       if (res.success && res.data != null) {
         _estimate = res.data!['data'] as Map<String, dynamic>;
         notifyListeners();
@@ -173,8 +173,9 @@ class BookingProvider extends ChangeNotifier {
 
     if (res.success) {
       _payState = BookingLoadState.loaded;
-      // Refresh list so status updates
-      await loadBookings();
+      notifyListeners();
+      // Segarkan daftar di latar belakang agar unggahan yang sudah sukses tidak ikut gagal bila refresh lambat.
+      loadBookings();
       return true;
     }
 

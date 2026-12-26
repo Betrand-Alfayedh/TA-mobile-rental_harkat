@@ -1,15 +1,17 @@
 @extends('layouts.landing')
 
-@section('title', 'Bayar DP | Harkat Rent Car')
-
 @php
     $status = (int) $pembayaran->status_pembayaran;
+    $labelJenis = $pembayaran->jenis_text;
+    $jumlahRp = 'Rp ' . number_format((int) $pembayaran->jumlah, 0, ',', '.');
     // Alasan bukti belum boleh diunggah (booking batal, lewat jatuh tempo, dst.); null bila boleh.
     $blokir = $status === 0 ? $pembayaran->alasanTidakBisaUpload() : null;
 @endphp
 
+@section('title', 'Bayar ' . $labelJenis . ' | Harkat Rent Car')
+
 @section('pagehead')
-    <x-page-head :title="'Bayar DP booking #' . $booking->id"
+    <x-page-head :title="'Bayar ' . $labelJenis . ' booking #' . $booking->id"
         subtitle="Transfer atau scan QRIS, lalu unggah bukti pembayarannya. Admin akan memverifikasinya."
         :back="['Pesanan saya', route('booking.index')]" />
 @endsection
@@ -21,8 +23,8 @@
             {{-- Jumlah yang harus dibayar --}}
             <section class="bezel-dark">
                 <div class="bezel-core p-7 sm:p-8">
-                    <p class="text-sm text-white/55">Jumlah DP yang harus dibayar</p>
-                    <p class="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{{ $booking->uang_muka_rp }}</p>
+                    <p class="text-sm text-white/55">Jumlah {{ $labelJenis }} yang harus dibayar</p>
+                    <p class="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{{ $jumlahRp }}</p>
                     <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4 text-sm">
                         <div>
                             <dt class="text-white/50">Total sewa</dt>
@@ -122,6 +124,8 @@
                         <form action="{{ route('pembayaran.upload', $booking->id) }}" method="POST" enctype="multipart/form-data"
                             id="uploadForm" class="mt-6">
                             @csrf
+                            <input type="hidden" name="pembayaran_id" value="{{ $pembayaran->id }}">
+                            <input type="hidden" name="metode_pembayaran" id="metodePembayaran" value="2">
 
                             <label for="bukti_bayar" id="dropzone"
                                 class="flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-forest/25 bg-paper px-6 py-10 text-center transition-colors duration-500 ease-spring hover:border-leaf hover:bg-mint/50">
@@ -159,7 +163,7 @@
 
 @push('scripts')
     <script>
-        // Tab transfer / QRIS
+        // Tab transfer / QRIS (ikut memperbarui metode_pembayaran: 2=Transfer, 3=QRIS)
         document.querySelectorAll('.pay-tab').forEach(tab => tab.addEventListener('click', () => {
             document.querySelectorAll('.pay-tab').forEach(t => {
                 const on = t === tab;
@@ -169,6 +173,10 @@
                 t.classList.toggle('text-ink/65', !on);
                 document.getElementById('panel-' + t.dataset.tab).classList.toggle('hidden', !on);
             });
+            const metodeInput = document.getElementById('metodePembayaran');
+            if (metodeInput) {
+                metodeInput.value = tab.dataset.tab === 'qris' ? '3' : '2';
+            }
         }));
 
         // Salin nomor rekening

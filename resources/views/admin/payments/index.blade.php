@@ -12,15 +12,10 @@
 
     <div class="mb-6">
         <h1 class="text-2xl">Pembayaran</h1>
-        <p class="mt-1 text-sm text-gray-500">Uang muka (DP) dan pelunasan dari setiap pesanan sewa.</p>
+        <p class="mt-1 text-sm text-hk-mute">Uang muka (DP), deposit jaminan, dan pelunasan dari setiap pesanan sewa.</p>
     </div>
 
-    @if (session('success'))
-        <div class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">{{ session('error') }}</div>
-    @endif
+    <x-admin.flash />
 
     <div class="overflow-x-auto rounded-2xl">
         <table>
@@ -69,46 +64,51 @@
                             @if ($st == 2)
                                 <div class="flex items-center gap-2">
                                     <form action="{{ route('admin.pembayaran.verifikasi', $payment->id) }}" method="POST"
-                                        onsubmit="return confirm('Verifikasi pembayaran ini? Pelanggan akan menerima invoice lewat surel.')">
+                                        data-confirm="Verifikasi pembayaran ini? Pelanggan akan menerima invoice lewat email."
+                                        data-confirm-title="Verifikasi pembayaran?"
+                                        data-confirm-ok="Ya, verifikasi">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit"
-                                            class="whitespace-nowrap rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">Verifikasi</button>
+                                            class="whitespace-nowrap rounded-lg bg-hk-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-black">Verifikasi</button>
                                     </form>
                                     <button type="button"
                                         onclick="document.getElementById('tolak-{{ $payment->id }}').showModal()"
-                                        class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Tolak</button>
+                                        class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Tolak</button>
                                 </div>
 
                                 <dialog id="tolak-{{ $payment->id }}" class="w-full max-w-md p-6">
                                     <form method="POST" action="{{ route('admin.pembayaran.tolak', $payment->id) }}">
                                         @csrf
                                         @method('PUT')
-                                        <h3 class="mb-3 text-lg font-bold">Tolak pembayaran</h3>
-                                        <label class="mb-1 block text-sm text-gray-600">Alasan penolakan</label>
-                                        <textarea name="catatan_admin" rows="3" class="w-full p-2" required></textarea>
-                                        <div class="mt-4 flex justify-end gap-2">
+                                        <h3 class="text-lg font-semibold text-hk-ink">Tolak pembayaran</h3>
+                                        <p class="mt-1 text-sm text-hk-mute">Pelanggan akan melihat catatan ini dan dapat mengunggah ulang bukti bayar.</p>
+                                        <label class="label mt-4 mb-1.5 block">Alasan penolakan</label>
+                                        <textarea name="catatan_admin" rows="3" class="w-full px-3 py-2 text-sm" placeholder="Contoh: Nominal transfer belum sesuai" required></textarea>
+                                        <div class="mt-5 flex justify-end gap-2">
                                             <button type="button"
                                                 onclick="document.getElementById('tolak-{{ $payment->id }}').close()"
-                                                class="rounded-lg bg-gray-100 px-4 py-2 text-sm hover:bg-gray-200">Batal</button>
+                                                class="rounded-xl border border-hk-line bg-white px-4 py-2 text-sm font-medium text-hk-ink hover:bg-hk-panel">Batal</button>
                                             <button type="submit"
-                                                class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Tolak</button>
+                                                class="rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Tolak pembayaran</button>
                                         </div>
                                     </form>
                                 </dialog>
                             @elseif ($st == 0 && !$batal)
                                 <form action="{{ route('admin.pembayaran.lunas', $payment->id) }}" method="POST"
                                     class="flex flex-wrap items-center gap-2"
-                                    onsubmit="return confirm('Tandai pembayaran ini LUNAS?')">
+                                    data-confirm="Tandai pembayaran ini sudah lunas?"
+                                    data-confirm-title="Tandai lunas?"
+                                    data-confirm-ok="Ya, tandai lunas">
                                     @csrf
                                     @method('PUT')
-                                    <select name="metode_pembayaran" class="px-2 py-1.5 text-xs">
+                                    <select name="metode_pembayaran" class="px-2.5 py-1.5 text-xs">
                                         <option value="1">Tunai</option>
                                         <option value="2">Transfer</option>
                                         <option value="3">QRIS</option>
                                     </select>
                                     <button type="submit"
-                                        class="whitespace-nowrap rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">Tandai lunas</button>
+                                        class="whitespace-nowrap rounded-lg bg-hk-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-black">Tandai lunas</button>
                                 </form>
                             @else
                                 <span class="text-gray-400">-</span>

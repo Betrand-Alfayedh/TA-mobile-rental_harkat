@@ -12,7 +12,7 @@ List<Map<String, dynamic>> _list(dynamic v) =>
 class PembayaranAdminModel {
   final int id;
   final int bookingId;
-  final int jenis;                 // 1 DP, 2 pelunasan
+  final int jenis;                 // 1 DP, 2 pelunasan, 3 deposit
   final String jenisText;
   final int jumlah;
   final int? metode;               // 1 tunai, 2 transfer, 3 QRIS
@@ -199,6 +199,11 @@ class BookingAdminModel {
   final String? jaminanLabel;
   final int totalHarga;
   final int uangMuka;
+  final int nominalDeposit;
+  final int potonganDeposit;
+  final int sisaRefundDeposit;
+  final int statusDeposit;         // 0 tidak ada, 1 ditahan, 2 dikembalikan
+  final String? statusDepositLabel;
   final int penyewaId;
   final String penyewaNama;
   final String? penyewaEmail;
@@ -217,6 +222,11 @@ class BookingAdminModel {
     this.jaminanLabel,
     required this.totalHarga,
     required this.uangMuka,
+    this.nominalDeposit = 0,
+    this.potonganDeposit = 0,
+    this.sisaRefundDeposit = 0,
+    this.statusDeposit = 0,
+    this.statusDepositLabel,
     this.penyewaId = 0,
     this.penyewaNama = '',
     this.penyewaEmail,
@@ -238,6 +248,11 @@ class BookingAdminModel {
       jaminanLabel:   j['jaminan_label']?.toString(),
       totalHarga:     asInt(j['total_harga']),
       uangMuka:       asInt(j['uang_muka']),
+      nominalDeposit: asInt(j['nominal_deposit']),
+      potonganDeposit: asInt(j['potongan_deposit']),
+      sisaRefundDeposit: asInt(j['sisa_refund_deposit']),
+      statusDeposit:  asInt(j['status_deposit']),
+      statusDepositLabel: j['status_deposit_label']?.toString(),
       penyewaId:      asInt(p?['id']),
       penyewaNama:    p?['name']?.toString() ?? '',
       penyewaEmail:   p?['email'] as String?,
@@ -249,7 +264,12 @@ class BookingAdminModel {
   }
 
   PembayaranAdminModel? get dp => pembayarans.where((p) => p.jenis == 1).firstOrNull;
+  PembayaranAdminModel? get deposit => pembayarans.where((p) => p.jenis == 3).firstOrNull;
   bool get dpLunas => dp?.lunas ?? false;
+  bool get depositSiap => deposit == null || deposit!.lunas;
+
+  /// Deposit bisa dikembalikan setelah semua unit selesai atau pesanan dibatalkan.
+  bool get bisaRefundDeposit => statusDeposit == 1 && (status == 3 || status == 0);
 
   /// Pesanan hanya dapat dibatalkan selama masih Booked.
   bool get bisaDibatalkan => status == 1;

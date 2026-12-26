@@ -1,50 +1,51 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div>
-        <h2 class="text-2xl font-bold mb-6">Jenis Mobil</h2>
-
-        @if (session('success'))
-            <div class="mb-4 px-4 py-2 bg-green-100 text-green-800 rounded-md shadow">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <div class="mb-4">
-            <a href="{{ route('admin.tipe-mobil.create') }}"
-                class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-md shadow">
-                + Tambah Tipe Mobil
-            </a>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl">Jenis Mobil</h1>
+            <p class="mt-1 text-sm text-hk-mute">Kategori kelas kendaraan dan nominal deposit jaminan per kelas.</p>
         </div>
+        <a href="{{ route('admin.tipe-mobil.create') }}"
+            class="inline-flex items-center gap-2 rounded-xl bg-hk-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-black">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Tambah Jenis Mobil
+        </a>
+    </div>
 
-        <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-            <table class="min-w-full divide-y divide-gray-200 text-sm text-left text-gray-700">
-                <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
+    <x-admin.flash />
+
+    <div class="overflow-x-auto rounded-2xl">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Jenis</th>
+                    <th class="!text-right">Nominal Deposit</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($types as $type)
                     <tr>
-                        <th class="px-6 py-3 text-left tracking-wider">No</th>
-                        <th class="px-6 py-3 text-left tracking-wider">Nama</th>
-                        <th class="px-6 py-3 text-left tracking-wider">Aksi</th>
+                        <td class="mono text-hk-mute">{{ $loop->iteration }}</td>
+                        <td class="font-medium text-hk-ink">{{ $type->nama_tipe }}</td>
+                        <td class="mono whitespace-nowrap text-right">
+                            Rp {{ number_format((int) ($type->nominal_deposit ?? 0), 0, ',', '.') }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                            <a href="{{ route('admin.tipe-mobil.edit', $type->id) }}" title="Edit"
+                                class="inline-flex rounded-lg p-1 hover:bg-hk-panel">
+                                <i data-lucide="pencil" class="h-4 w-4"></i>
+                            </a>
+                        </td>
                     </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach ($types as $type)
-                        <tr>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $loop->iteration }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $type->nama_tipe }}</td>
-
-                            <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                <div class="flex items-center gap-2">
-                                    <a href="{{ route('admin.tipe-mobil.edit', $type->id) }}"
-                                        class="text-yellow-600 hover:text-indigo-900 font-medium" title="Edit">
-                                        <i data-lucide="pencil" class="w-5 h-5"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="4" class="!py-10 text-center text-hk-mute">Belum ada data jenis mobil.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 @endsection

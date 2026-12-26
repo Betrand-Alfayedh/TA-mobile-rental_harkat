@@ -13,7 +13,7 @@
 <polyline points="213.0,540.0 311.0,540.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="819.0,470.0 899.0,470.0" fill="none" stroke="#5b6785" stroke-width="1.1"/><polygon points="819.0,470.0 828.0,475.0 837.0,470.0 828.0,465.0" fill="#5b6785" stroke="#5b6785" stroke-width="1"/>
 <polyline points="407.0,616.0 407.0,666.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
-<polyline points="700.0,616.0 700.0,666.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
+<polyline points="700.0,632.0 700.0,666.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="760.0,710.0 840.0,710.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="455.0,430.0 455.0,376.0 941.5,376.0 941.5,302.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
 <polyline points="485.0,430.0 485.0,402.0 1194.5,402.0 1194.5,278.0" fill="none" stroke="#5b6785" stroke-width="1.1"/>
@@ -105,7 +105,7 @@
 <text x="863" y="267" fill="#8a6d3b">+</text><text x="876" y="267" fill="#3a3a3a">status_approval: int</text>
 <line x1="855" y1="273" x2="1028" y2="273" stroke="#b8a99a"/>
 <text x="863" y="288" fill="#8a6d3b">+</text><text x="876" y="288" fill="#3a3a3a">getIsAvailable(): bool</text>
-<rect x="583" y="430" width="236" height="186" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="583" y="430" width="236" height="202" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="701.0" y="447" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">Mobil</text>
 <line x1="583" y1="454" x2="819" y2="454" stroke="#b8a99a"/>
 <text x="591" y="469" fill="#8a6d3b">+</text><text x="604" y="469" fill="#3a3a3a">id: int</text>
@@ -115,9 +115,10 @@
 <text x="591" y="533" fill="#8a6d3b">+</text><text x="604" y="533" fill="#3a3a3a">tahun: int</text>
 <text x="591" y="549" fill="#8a6d3b">+</text><text x="604" y="549" fill="#3a3a3a">harga_sewa: decimal</text>
 <text x="591" y="565" fill="#8a6d3b">+</text><text x="604" y="565" fill="#3a3a3a">status: int</text>
-<line x1="583" y1="571" x2="819" y2="571" stroke="#b8a99a"/>
-<text x="591" y="586" fill="#8a6d3b">+</text><text x="604" y="586" fill="#3a3a3a">getHargaPerHari(pakaiSupir): int</text>
-<text x="591" y="602" fill="#8a6d3b">+</text><text x="604" y="602" fill="#3a3a3a">isAvailableFor(start, end): bool</text>
+<text x="591" y="581" fill="#8a6d3b">+</text><text x="604" y="581" fill="#3a3a3a">aktif: bool</text>
+<line x1="583" y1="587" x2="819" y2="587" stroke="#b8a99a"/>
+<text x="591" y="602" fill="#8a6d3b">+</text><text x="604" y="602" fill="#3a3a3a">getHargaPerHari(pakaiSupir): int</text>
+<text x="591" y="618" fill="#8a6d3b">+</text><text x="604" y="618" fill="#3a3a3a">isAvailableFor(start, end): bool</text>
 <rect x="640" y="666" width="120" height="82" fill="url(#gk)" stroke="#8f7f72" stroke-width="1.2" filter="url(#sh)"/>
 <text x="700.0" y="683" text-anchor="middle" font-weight="700" font-size="12.5" fill="#333">MasterMobil</text>
 <line x1="640" y1="690" x2="760" y2="690" stroke="#b8a99a"/>
@@ -194,7 +195,7 @@
 <text x="893.0" y="465.0" text-anchor="end" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
 <text x="413.0" y="630.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
 <text x="413.0" y="660.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..1</text>
-<text x="706.0" y="630.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
+<text x="706.0" y="646.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
 <text x="706.0" y="660.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
 <text x="766.0" y="705.0" text-anchor="start" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">0..*</text>
 <text x="834.0" y="705.0" text-anchor="end" font-size="11" fill="#2f4a8a" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>

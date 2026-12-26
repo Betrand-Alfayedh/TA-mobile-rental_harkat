@@ -6,7 +6,7 @@
         ]],
         ['label' => 'Transaksi', 'items' => [
             ['label' => 'Pesanan Sewa', 'icon' => 'receipt', 'route' => 'admin.booking.index', 'match' => ['admin.booking.*', 'admin.laporan-kondisi.*']],
-            ['label' => 'Pembayaran', 'icon' => 'wallet', 'route' => 'admin.pembayaran.index', 'match' => ['admin.pembayaran.*'], 'badge' => \App\Models\Pembayaran::where('status_pembayaran', 2)->count()],
+            ['label' => 'Pembayaran', 'icon' => 'wallet', 'route' => 'admin.pembayaran.index', 'match' => ['admin.pembayaran.*'], 'badge' => \App\Models\Pembayaran::where('status_pembayaran', 2)->whereHas('booking', fn ($b) => $b->where('status', '!=', \App\Models\Booking::STATUS_CANCELED))->count()],
             ['label' => 'Pengembalian Mobil', 'icon' => 'undo-2', 'route' => 'admin.pengembalian.index', 'match' => ['admin.pengembalian.*']],
         ]],
         ['label' => 'Armada', 'items' => [
@@ -224,10 +224,15 @@
             background: currentColor;
         }
 
-        /* Ikon aksi di tabel dibuat netral; ikon hapus tetap merah. */
+        /* Ikon aksi di tabel dibuat netral; ikon di tombol gelap tetap putih dan ikon hapus tetap merah. */
         main table td a svg,
         main table td button svg {
             stroke: #5B5A55;
+        }
+
+        main table td a.text-white svg,
+        main table td button.text-white svg {
+            stroke: #fff;
         }
 
         main table td .text-red-500 svg,
@@ -254,12 +259,172 @@
 
         dialog {
             border: 1px solid #E2DFD8;
-            border-radius: 16px;
+            border-radius: 18px;
             box-shadow: 0 24px 60px -24px rgba(23, 23, 26, .35);
         }
 
         dialog::backdrop {
             background: rgba(23, 23, 26, .35);
+            backdrop-filter: blur(2px);
+        }
+
+        /* ── SweetAlert2: diselaraskan dengan tema hangat monokrom panel admin ── */
+        .swal2-container.swal2-backdrop-show {
+            background: rgba(23, 23, 26, .36) !important;
+            backdrop-filter: blur(2px);
+        }
+
+        .swal2-popup {
+            font-family: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif !important;
+            background: #fff !important;
+            color: #17171A !important;
+            border: 1px solid #E2DFD8 !important;
+            border-radius: 18px !important;
+            box-shadow: 0 24px 60px -20px rgba(23, 23, 26, .28) !important;
+            padding: 1.75rem 1.75rem 1.5rem !important;
+            width: 26rem !important;
+            max-width: calc(100vw - 2rem) !important;
+        }
+
+        .swal2-popup .swal2-icon {
+            font-size: 10.5px !important;
+            margin: 0 auto 1rem !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-warning {
+            border-color: #F59E0B !important;
+            color: #D97706 !important;
+            background: #FFFBEB !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-question {
+            border-color: #D5D1C8 !important;
+            color: #17171A !important;
+            background: #F3F2EE !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-error {
+            border-color: #FCA5A5 !important;
+            color: #DC2626 !important;
+            background: #FEF2F2 !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+            background-color: #DC2626 !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-success {
+            border-color: #86EFAC !important;
+            color: #16A34A !important;
+            background: #F0FDF4 !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-success .swal2-success-ring {
+            border-color: rgba(22, 163, 74, .22) !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-success [class^='swal2-success-line'] {
+            background-color: #16A34A !important;
+        }
+
+        .swal2-popup .swal2-icon.swal2-success .swal2-success-circular-line-left,
+        .swal2-popup .swal2-icon.swal2-success .swal2-success-circular-line-right,
+        .swal2-popup .swal2-icon.swal2-success .swal2-success-fix {
+            background-color: transparent !important;
+        }
+
+        .swal2-popup .swal2-title {
+            font-size: 1.125rem !important;
+            font-weight: 600 !important;
+            letter-spacing: -0.02em !important;
+            color: #17171A !important;
+            padding: 0 !important;
+            margin-bottom: .35rem !important;
+        }
+
+        .swal2-popup .swal2-html-container {
+            font-size: .875rem !important;
+            line-height: 1.55 !important;
+            color: #5B5A55 !important;
+            margin: .25rem 0 0 !important;
+            padding: 0 !important;
+        }
+
+        .swal2-popup .swal2-actions {
+            margin-top: 1.35rem !important;
+            gap: .5rem !important;
+            width: 100% !important;
+        }
+
+        .swal2-popup .swal2-styled {
+            border-radius: 10px !important;
+            font-size: .875rem !important;
+            font-weight: 500 !important;
+            padding: .6rem 1.2rem !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            transition: background-color .15s, border-color .15s, transform .15s !important;
+        }
+
+        .swal2-popup .swal2-styled:focus {
+            box-shadow: 0 0 0 3px rgba(23, 23, 26, .12) !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-confirm {
+            background-color: #17171A !important;
+            color: #fff !important;
+            border: 1px solid #17171A !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-confirm:hover {
+            background-color: #000 !important;
+            background-image: none !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-confirm.hk-swal-danger {
+            background-color: #DC2626 !important;
+            border-color: #DC2626 !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-confirm.hk-swal-danger:hover {
+            background-color: #B91C1C !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-cancel {
+            background-color: #fff !important;
+            color: #17171A !important;
+            border: 1px solid #E2DFD8 !important;
+        }
+
+        .swal2-popup .swal2-styled.swal2-cancel:hover {
+            background-color: #F3F2EE !important;
+            background-image: none !important;
+        }
+
+        /* Varian Toast */
+        .swal2-popup.swal2-toast {
+            width: auto !important;
+            min-width: 18rem !important;
+            max-width: 24rem !important;
+            padding: .75rem 1rem !important;
+            border-radius: 12px !important;
+            box-shadow: 0 12px 32px -12px rgba(23, 23, 26, .22) !important;
+        }
+
+        .swal2-popup.swal2-toast .swal2-icon {
+            width: 1.5rem !important;
+            height: 1.5rem !important;
+            margin: 0 .65rem 0 0 !important;
+        }
+
+        .swal2-popup.swal2-toast .swal2-title {
+            font-size: .85rem !important;
+            font-weight: 500 !important;
+            margin: 0 !important;
+        }
+
+        .swal2-popup.swal2-toast .swal2-timer-progress-bar {
+            background: rgba(23, 23, 26, .2) !important;
         }
 
         :focus-visible {

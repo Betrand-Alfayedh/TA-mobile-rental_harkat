@@ -79,7 +79,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/bookings',               [AdminBookingApi::class, 'index']);
         Route::get('/bookings/{id}',          [AdminBookingApi::class, 'show']);
-        Route::post('/bookings/{id}/cancel',  [AdminBookingApi::class, 'cancel']);
+        Route::post('/bookings/{id}/cancel',         [AdminBookingApi::class, 'cancel']);
+        Route::post('/bookings/{id}/refund-deposit', [AdminBookingApi::class, 'refundDeposit']);
 
         Route::get('/pembayaran',                    [AdminPembayaranApi::class, 'index']);
         Route::post('/pembayaran/{id}/verifikasi',   [AdminPembayaranApi::class, 'verifikasi']);

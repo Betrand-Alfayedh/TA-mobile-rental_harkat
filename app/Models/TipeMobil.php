@@ -10,7 +10,12 @@ class TipeMobil extends Model
     use HasFactory;
     protected $table = 'tipe_mobils'; // opsional sih, default-nya udah bener
     protected $fillable = [
-        'nama_tipe'
+        'nama_tipe',
+        'nominal_deposit',
+    ];
+
+    protected $casts = [
+        'nominal_deposit' => 'integer',
     ];
 
     public function mobils()

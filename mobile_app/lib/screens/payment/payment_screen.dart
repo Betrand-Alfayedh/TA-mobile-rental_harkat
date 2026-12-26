@@ -29,6 +29,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   PembayaranModel? get _dp => widget.pembayaran ?? widget.booking.pembayaranDp;
   bool get _isDp => (_dp?.jenis ?? 1) == 1;
+  bool get _isDeposit => (_dp?.jenis ?? 1) == 3;
+  bool get _isDenda => _dp?.adalahDenda ?? false;
+  String get _judul => _isDp
+      ? 'Pembayaran DP'
+      : (_isDeposit ? 'Pembayaran Deposit' : (_isDenda ? 'Pembayaran Denda' : 'Pembayaran Pelunasan'));
 
   Future<void> _pickImage(ImageSource src) async {
     try {
@@ -123,7 +128,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           max: 720,
           child: Column(
             children: [
-              ScreenHeader(_isDp ? 'Pembayaran DP' : 'Pembayaran Pelunasan'),
+              ScreenHeader(_judul),
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 24),
@@ -139,8 +144,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     // ── Metode ─────────────────────────────────
                     const SectionLabel('Metode Pembayaran'),
                     Row(children: [
-                      Expanded(child: ChoiceTile(compact: true, title: 'Cash', icon: Icons.payments_outlined, selected: _metode == 1, onTap: () => setState(() => _metode = 1))),
-                      const SizedBox(width: 10),
                       Expanded(child: ChoiceTile(compact: true, title: 'Transfer', icon: Icons.account_balance_outlined, selected: _metode == 2, onTap: () => setState(() => _metode = 2))),
                       const SizedBox(width: 10),
                       Expanded(child: ChoiceTile(compact: true, title: 'QRIS', icon: Icons.qr_code_rounded, selected: _metode == 3, onTap: () => setState(() => _metode = 3))),
@@ -236,7 +239,14 @@ class _TagihanCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(24)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(isDp ? 'Jumlah DP' : 'Jumlah Pelunasan', style: t(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.white70)),
+        Text(
+          isDp
+              ? 'Jumlah DP'
+              : (pembayaran.adalahDeposit
+                  ? 'Jumlah Deposit Jaminan'
+                  : (pembayaran.adalahDenda ? 'Jumlah Denda Keterlambatan' : 'Jumlah Pelunasan')),
+          style: t(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.white70),
+        ),
         const SizedBox(height: 6),
         FittedBox(
           fit: BoxFit.scaleDown,

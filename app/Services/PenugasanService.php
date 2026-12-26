@@ -32,7 +32,7 @@ class PenugasanService
         if ($detail->supir_id) {
             throw new \DomainException('Unit ini sudah memiliki sopir.');
         }
-        if ((int) $detail->status !== Booking::STATUS_BOOKED || $detail->booking?->status !== Booking::STATUS_BOOKED) {
+        if ((int) $detail->status !== Booking::STATUS_BOOKED || (int) $detail->booking?->status === Booking::STATUS_CANCELED) {
             throw new \DomainException('Penugasan hanya untuk unit yang masih berstatus booked.');
         }
 
@@ -86,7 +86,7 @@ class PenugasanService
             }
 
             $detail = BookingDetail::with('booking')->lockForUpdate()->find($offer->booking_detail_id);
-            if (! $detail || $detail->supir_id || $detail->booking?->status !== Booking::STATUS_BOOKED) {
+            if (! $detail || $detail->supir_id || (int) $detail->status !== Booking::STATUS_BOOKED || (int) $detail->booking?->status === Booking::STATUS_CANCELED) {
                 $offer->update(['status' => self::DITUTUP]); // sudah diambil / booking tidak aktif
                 return ['Job sudah diambil supir lain atau booking tidak aktif.', 409];
             }

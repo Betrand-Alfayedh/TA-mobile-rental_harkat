@@ -41,7 +41,7 @@ class PembayaranApiController extends Controller
      * POST /api/bookings/{booking}/pembayaran/upload
      *
      * Multipart form-data with field: bukti_bayar (image file)
-     * Optional field: metode_pembayaran (1=Cash, 2=Transfer, 3=QRIS, default=3)
+     * Optional field: metode_pembayaran (2=Transfer, 3=QRIS, default=3; pembayaran tunai hanya dicatat admin)
      */
     public function uploadBukti(Request $request, int $bookingId)
     {
@@ -49,7 +49,7 @@ class PembayaranApiController extends Controller
 
         $request->validate([
             'bukti_bayar'       => 'required|image|mimes:jpg,jpeg,png|max:5120',
-            'metode_pembayaran' => 'nullable|in:1,2,3',
+            'metode_pembayaran' => 'nullable|in:2,3',
             'pembayaran_id'     => 'nullable|integer',
         ]);
 

@@ -1,82 +1,154 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="max-w-3xl mx-auto px-4 pt-20">
-        <h2 class="text-3xl font-bold mb-6 text-center">Detail Unit Mobil</h2>
+    @php
+        $rp = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
+        $tipe = $mobil->masterMobil?->tipe;
+        $deposit = (int) ($tipe?->nominal_deposit ?? 0);
+        $coverUrl = $mobil->gambar ? asset('gambar_mobil/' . $mobil->gambar) : null;
+    @endphp
 
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            {{-- Gambar --}}
-            <div class="md:flex">
-                <div class="md:w-1/2 p-4 flex flex-col items-center">
-                    {{-- Cover Image --}}
-                    @if ($mobil->gambar)
-                        <div class="w-full bg-white rounded-xl shadow-md p-4 flex justify-center">
-                            <img src="{{ asset('gambar_mobil/' . $mobil->gambar) }}" alt="{{ $mobil->nama_mobil }}"
-                                class="max-h-72 object-contain rounded-lg">
-                        </div>
-                    @else
-                        <div class="w-full h-64 bg-gray-100 flex items-center justify-center rounded-xl shadow-inner">
-                            <span class="text-gray-400">Cover image tidak tersedia</span>
-                        </div>
+    <div class="mx-auto max-w-5xl" x-data="{ preview: @js($coverUrl) }">
+        <a href="{{ route('admin.mobil.index') }}" class="inline-flex items-center gap-1.5 text-sm text-hk-mute hover:text-hk-ink">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Kembali ke Unit Mobil
+        </a>
+
+        <div class="mb-6 mt-2 flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-2xl">{{ $mobil->nama_mobil }}</h1>
+                    <span class="rounded-full px-2.5 py-0.5 text-xs {{ $mobil->status_badge_class }}">
+                        {{ $mobil->status_text }}
+                    </span>
+                    @unless ($mobil->aktif)
+                        <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600">Nonaktif</span>
+                    @endunless
+                </div>
+                <p class="mt-1 text-sm text-hk-mute">
+                    <span class="mono font-medium text-hk-ink">{{ $mobil->plat_nomor ?? '-' }}</span>
+                    &middot; {{ $mobil->merk }} &middot; {{ $mobil->tahun }}
+                    @if ($tipe)
+                        &middot; {{ $tipe->nama_tipe }}
                     @endif
+                </p>
+            </div>
 
-                    {{-- Galeri Additional Images --}}
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.mobil.edit', $mobil->id) }}"
+                    class="inline-flex items-center gap-2 rounded-xl bg-hk-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-black">
+                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                    Edit unit
+                </a>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+            {{-- Foto utama & galeri --}}
+            <div class="panel lg:col-span-7">
+                <span class="label">Foto kendaraan</span>
+                <div class="panel-card overflow-hidden p-4">
+                    <div class="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl border border-hk-line bg-hk-panel/60">
+                        <template x-if="preview">
+                            <img :src="preview" alt="{{ $mobil->nama_mobil }}" class="h-full w-full object-cover">
+                        </template>
+                        <template x-if="!preview">
+                            <div class="flex flex-col items-center gap-2 text-hk-mute">
+                                <i data-lucide="car" class="h-8 w-8"></i>
+                                <span class="text-xs">Foto kendaraan belum tersedia</span>
+                            </div>
+                        </template>
+                    </div>
+
                     @if ($mobil->images->count())
-                        <h3 class="text-lg font-semibold mt-4 mb-2 self-start">Galeri Tambahan</h3>
-                        <div class="grid grid-cols-3 gap-3 w-full">
-                            @foreach ($mobil->images as $img)
-                                <div class="bg-white rounded-lg shadow p-1 flex items-center justify-center">
-                                    <img src="{{ asset('mobil_images_additionals/' . $img->image_path) }}"
-                                        alt="Additional Image" class="w-full h-24 object-contain rounded">
-                                </div>
-                            @endforeach
+                        <div class="mt-4">
+                            <div class="label mb-2">Galeri foto ({{ $mobil->images->count() + ($coverUrl ? 1 : 0) }})</div>
+                            <div class="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
+                                @if ($coverUrl)
+                                    <button type="button" @click="preview = @js($coverUrl)"
+                                        :class="preview === @js($coverUrl) ? 'ring-2 ring-hk-ink border-hk-ink' : 'border-hk-line opacity-80 hover:opacity-100'"
+                                        class="aspect-[4/3] overflow-hidden rounded-lg border bg-hk-panel transition">
+                                        <img src="{{ $coverUrl }}" alt="Foto utama" class="h-full w-full object-cover">
+                                    </button>
+                                @endif
+                                @foreach ($mobil->images as $img)
+                                    @php $imgUrl = asset('mobil_images_additionals/' . $img->image_path); @endphp
+                                    <button type="button" @click="preview = @js($imgUrl)"
+                                        :class="preview === @js($imgUrl) ? 'ring-2 ring-hk-ink border-hk-ink' : 'border-hk-line opacity-80 hover:opacity-100'"
+                                        class="aspect-[4/3] overflow-hidden rounded-lg border bg-hk-panel transition">
+                                        <img src="{{ $imgUrl }}" alt="Foto tambahan" class="h-full w-full object-cover">
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
                 </div>
+            </div>
 
-
-                {{-- Detail Info --}}
-                <div class="md:w-1/2 p-4 flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <p><span class="font-semibold">Nama Mobil:</span> {{ $mobil->nama_mobil }}</p>
-                        {{-- <p><span class="font-semibold">Plat Nomor:</span> {{ $mobil->plat_nomor }}</p> --}}
-                        <p><span class="font-semibold">Merk:</span> {{ $mobil->merk }}</p>
-                        <p><span class="font-semibold">Tahun:</span> {{ $mobil->tahun }}</p>
-                        <p><span class="font-semibold">Harga Sewa:</span> Rp
-                            {{ number_format($mobil->harga_sewa, 0, ',', '.') }}</p>
-                        <p><span class="font-semibold">Harga Sewa ALL IN:</span> Rp
-                            {{ number_format($mobil->harga_all_in, 0, ',', '.') }}</p>
-                        <p>
-                            <span class="font-semibold">Status:</span>
-                            @if ($mobil->status == 1)
-                                <span
-                                    class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">Tersedia</span>
-                            @elseif ($mobil->status == 0)
-                                <span
-                                    class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-sm font-semibold">Rusak</span>
-                            @elseif ($mobil->status == 2)
-                                <span
-                                    class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-semibold">Telah
-                                    Dibooking</span>
-                            @elseif ($mobil->status == 3)
-                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">Telah
-                                    Disewa</span>
-                            @elseif ($mobil->status == 4)
-                                <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-semibold">Sedang
-                                    Diservis</span>
-                            @else
-                                <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-semibold">Tidak
-                                    diketahui</span>
-                            @endif
-                        </p>
+            {{-- Informasi & tarif --}}
+            <div class="space-y-6 lg:col-span-5">
+                <div class="panel">
+                    <span class="label">Tarif sewa &amp; jaminan</span>
+                    <div class="panel-card divide-y divide-hk-line">
+                        <div class="flex items-baseline justify-between gap-3 px-4 py-3.5">
+                            <div>
+                                <div class="text-sm font-medium text-hk-ink">Lepas kunci</div>
+                                <div class="text-xs text-hk-mute">Tanpa sopir, per 24 jam</div>
+                            </div>
+                            <div class="mono text-base font-semibold text-hk-ink">{{ $rp($mobil->harga_sewa) }}</div>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 px-4 py-3.5">
+                            <div>
+                                <div class="text-sm font-medium text-hk-ink">All in</div>
+                                <div class="text-xs text-hk-mute">Termasuk sopir, per 24 jam</div>
+                            </div>
+                            <div class="mono text-base font-semibold text-hk-ink">
+                                {{ $mobil->harga_all_in ? $rp($mobil->harga_all_in) : '-' }}
+                            </div>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 px-4 py-3.5">
+                            <div>
+                                <div class="text-sm font-medium text-hk-ink">Deposit jaminan</div>
+                                <div class="text-xs text-hk-mute">Kelas {{ $tipe?->nama_tipe ?? '-' }} (dikembalikan)</div>
+                            </div>
+                            <div class="mono text-base font-semibold text-hk-ink">{{ $rp($deposit) }}</div>
+                        </div>
                     </div>
+                </div>
 
-                    {{-- Tombol Kembali --}}
-                    <div class="mt-6 text-center md:text-left">
-                        <a href="{{ route('admin.mobil.index') }}"
-                            class="inline-block bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-800 transition">
-                            ← Kembali ke Daftar Mobil
-                        </a>
+                <div class="panel">
+                    <span class="label">Identitas unit</span>
+                    <div class="panel-card p-4">
+                        <dl class="divide-y divide-hk-line text-sm">
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Model</dt>
+                                <dd class="font-medium text-hk-ink">{{ $mobil->nama_mobil }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Jenis</dt>
+                                <dd class="font-medium text-hk-ink">{{ $tipe?->nama_tipe ?? '-' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Plat nomor</dt>
+                                <dd class="mono font-medium text-hk-ink">{{ $mobil->plat_nomor ?? '-' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Merek</dt>
+                                <dd class="font-medium text-hk-ink">{{ $mobil->merk }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Tahun</dt>
+                                <dd class="mono font-medium text-hk-ink">{{ $mobil->tahun }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt class="text-hk-mute">Status unit</dt>
+                                <dd>
+                                    <span class="rounded-full px-2.5 py-0.5 text-xs {{ $mobil->status_badge_class }}">
+                                        {{ $mobil->status_text }}
+                                    </span>
+                                </dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
             </div>

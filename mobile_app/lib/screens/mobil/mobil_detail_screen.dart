@@ -309,7 +309,7 @@ class _BarPesan extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 flex: 6,
-                child: mobil.isAvailable
+                child: mobil.bisaDipesan
                     ? PrimaryButton(label: 'Pesan Sekarang', onPressed: onPesan)
                     : Container(
                         height: 54,

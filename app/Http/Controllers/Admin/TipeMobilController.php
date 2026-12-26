@@ -30,11 +30,13 @@ class TipeMobilController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_tipe' => 'required|string|max:255',
+        $data = $request->validate([
+            'nama_tipe'       => 'required|string|max:255',
+            'nominal_deposit' => 'nullable|integer|min:0',
         ]);
+        $data['nominal_deposit'] = (int) ($data['nominal_deposit'] ?? 0);
 
-        TipeMobil::create($request->all());
+        TipeMobil::create($data);
 
         return redirect()->route('admin.tipe-mobil.index')->with('success', 'Tipe mobil berhasil ditambahkan.');
     }
@@ -60,11 +62,13 @@ class TipeMobilController extends Controller
      */
     public function update(Request $request, TipeMobil $tipeMobil)
     {
-        $request->validate([
-            'nama_tipe' => 'required|string|max:255',
+        $data = $request->validate([
+            'nama_tipe'       => 'required|string|max:255',
+            'nominal_deposit' => 'nullable|integer|min:0',
         ]);
+        $data['nominal_deposit'] = (int) ($data['nominal_deposit'] ?? 0);
 
-        $tipeMobil->update($request->all());
+        $tipeMobil->update($data);
 
         return redirect()->route('admin.tipe-mobil.index')->with('success', 'Tipe mobil berhasil diperbarui.');
     }

@@ -93,6 +93,7 @@ erDiagram
         decimal harga_all_in
         tinyint status "0 rusak, 1 tersedia, 2 dibooking, 3 disewa, 4 maintenance"
         tinyint status_approval "0 ditolak, 1 disetujui, 2 menunggu"
+        tinyint aktif "1 aktif, 0 dinonaktifkan"
         varchar gambar
         timestamp created_at
         timestamp updated_at
@@ -280,9 +281,10 @@ Unit armada yang disewakan.
 | 7 | `harga_all_in` | decimal(10,2) | ya |  | Tarif per hari dengan sopir (Rp) |
 | 8 | `status` | tinyint | tidak |  | Status unit: 0 rusak, 1 tersedia, 2 dibooking, 3 disewa, 4 maintenance |
 | 9 | `status_approval` | tinyint | tidak |  | Persetujuan unit: 0 ditolak, 1 disetujui, 2 menunggu |
-| 10 | `gambar` | varchar(255) | ya |  | Foto utama |
-| 11 | `created_at` | timestamp | ya |  | Waktu dibuat |
-| 12 | `updated_at` | timestamp | ya |  | Waktu diubah |
+| 10 | `aktif` | tinyint(1) | tidak | 1 | 1 aktif, 0 dinonaktifkan (tidak tampil pada katalog dan tidak dapat dipesan) |
+| 11 | `gambar` | varchar(255) | ya |  | Foto utama |
+| 12 | `created_at` | timestamp | ya |  | Waktu dibuat |
+| 13 | `updated_at` | timestamp | ya |  | Waktu diubah |
 
 ### 3.6 Tabel `mobil_images` — Foto Mobil
 
@@ -440,7 +442,7 @@ Token Sanctum yang diterbitkan saat login (berlaku 7 hari). Pemilik token diacu 
 | `laporan_kondisis` | `booking_detail_id` | `booking_details` | ikut dihapus |
 | `laporan_kondisis` | `dibuat_oleh` | `users` | penghapusan ditolak |
 
-> Dalam praktik, mobil dan pengguna tidak dihapus secara fisik bila sudah pernah dipakai: `MobilApiController` menolak penghapusan unit yang pernah disewa, dan akun sopir dinonaktifkan melalui kolom `aktif`.
+> Dalam praktik, mobil, sopir, dan pelanggan tidak dihapus secara fisik: pada situs web admin menonaktifkan datanya melalui kolom `aktif` (`mobils.aktif` dan `users.aktif`), dan `MobilApiController` pada aplikasi mobile hanya menghapus unit yang belum pernah disewa serta menolak penghapusan unit yang pernah disewa.
 
 ---
 

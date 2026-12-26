@@ -14,12 +14,12 @@ class PembayaranApiController extends Controller
 {
     use RespondsJson;
 
-    /** GET /api/admin/pembayaran?status=0|1|2&jenis=1|2 — status 2 = menunggu verifikasi */
+    /** GET /api/admin/pembayaran?status=0|1|2&jenis=1|2|3 — status 2 = menunggu verifikasi */
     public function index(Request $request)
     {
         $request->validate([
             'status'   => 'nullable|in:0,1,2',
-            'jenis'    => 'nullable|in:1,2',
+            'jenis'    => 'nullable|in:1,2,3',
             'per_page' => 'nullable|integer|min:1|max:50',
         ]);
 

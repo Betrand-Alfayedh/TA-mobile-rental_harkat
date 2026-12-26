@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Pembayaran;
+use App\Models\Booking;
 use App\Services\PengembalianService;
 use Illuminate\Http\Request;
 
@@ -11,19 +11,27 @@ class PengembalianController extends Controller
 {
     public function index()
     {
-        $pelunasan = Pembayaran::with(['booking.user', 'booking.details.mobil'])
-            ->where('jenis', 2) // pelunasan
-            ->whereHas('booking.details', fn ($d) => $d->where('status', \App\Models\Booking::STATUS_ONGOING)) // belum dikembalikan
+        // Query berdasarkan Booking yang masih punya unit ONGOING agar tidak duplikat bila ada tagihan denda terpisah.
+        $bookings = Booking::with([
+                'user',
+                'details' => fn ($d) => $d->where('status', Booking::STATUS_ONGOING)->with('mobil.masterMobil'),
+            ])
+            ->whereHas('details', fn ($d) => $d->where('status', Booking::STATUS_ONGOING))
+            ->latest()
             ->get();
-        return view('admin.pengembalian.index', compact('pelunasan'));
+
+        return view('admin.pengembalian.index', compact('bookings'));
     }
+
     public function show($id)
     {
-        $pelunasan = Pembayaran::with(['booking.user', 'booking.details.mobil'])
-            ->where('jenis', 2)
+        $booking = Booking::with([
+                'user',
+                'details' => fn ($d) => $d->where('status', Booking::STATUS_ONGOING)->with('mobil.masterMobil'),
+            ])
             ->findOrFail($id);
 
-        return view('admin.pengembalian.show', compact('pelunasan'));
+        return view('admin.pengembalian.show', compact('booking'));
     }
 
     public function store(Request $request, PengembalianService $service)

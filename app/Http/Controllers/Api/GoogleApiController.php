@@ -26,7 +26,7 @@ class GoogleApiController extends Controller
         ]);
 
         // Verify the Google ID token
-        $response = Http::get('https://oauth2.googleapis.com/tokeninfo', [
+        $response = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
             'id_token' => $request->id_token,
         ]);
 
@@ -52,6 +52,13 @@ class GoogleApiController extends Controller
             ], 401);
         }
 
+        if (($payload['email_verified'] ?? true) === false || ($payload['email_verified'] ?? 'true') === 'false') {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Email Google belum terverifikasi.',
+            ], 401);
+        }
+
         $email     = $payload['email']     ?? null;
         $name      = $payload['name']      ?? $email;
         $googleId  = $payload['sub']       ?? null;
@@ -67,29 +74,42 @@ class GoogleApiController extends Controller
         $user = User::where('email', $email)->first();
 
         if (!$user) {
-            // Auto-register as Customer
+            // Auto-register as Customer (email sudah diverifikasi Google)
             $user = User::create([
-                'name'      => $name,
-                'email'     => $email,
-                'password'  => bcrypt(str()->random(24)),
-                'google_id' => $googleId,
-                'role'      => 4, // Customer
+                'name'              => $name,
+                'email'             => $email,
+                'password'          => bcrypt(str()->random(24)),
+                'google_id'         => $googleId,
+                'role'              => 4, // Customer
+                'email_verified_at' => now(),
             ]);
-        } elseif ($user->role !== 4) {
+        } elseif ((int) $user->role !== 4) {
             return response()->json([
                 'status'  => false,
                 'message' => 'Akun ini tidak memiliki akses ke aplikasi mobile.',
             ], 403);
+        } elseif (! $user->aktif) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Akun Anda dinonaktifkan. Hubungi admin.',
+            ], 403);
         } else {
-            // Update google_id if not set
+            // Update google_id / email_verified_at if not set
+            $updates = [];
             if (!$user->google_id && $googleId) {
-                $user->update(['google_id' => $googleId]);
+                $updates['google_id'] = $googleId;
+            }
+            if (!$user->email_verified_at) {
+                $updates['email_verified_at'] = now();
+            }
+            if ($updates) {
+                $user->update($updates);
             }
         }
 
-        // Revoke previous tokens (single session)
+        // Revoke previous tokens (single session) dan beri masa berlaku 7 hari seperti AuthController
         $user->tokens()->delete();
-        $token = $user->createToken('mobile-app')->plainTextToken;
+        $token = $user->createToken('mobile-app', ['customer'], now()->addDays(7))->plainTextToken;
 
         return response()->json([
             'status'  => true,

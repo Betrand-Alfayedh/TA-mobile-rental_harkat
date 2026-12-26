@@ -16,8 +16,10 @@ class BookingController extends Controller
         $userId = Auth::id();
 
         $bookings = Booking::where('user_id', $userId)
-            ->whereIn('status', [1, 2]) // booked & ongoing
-            ->with(['details.mobil.masterMobil', 'details.supir.user', 'pembayaranDp', 'pelunasan'])
+            ->where(fn ($q) => $q->whereIn('status', [Booking::STATUS_BOOKED, Booking::STATUS_ONGOING])
+                ->orWhere(fn ($d) => $d->where('status', Booking::STATUS_DONE)
+                    ->whereHas('pelunasan', fn ($p) => $p->where('status_pembayaran', '!=', 1))))
+            ->with(['details.mobil.masterMobil', 'details.supir.user', 'pembayaranDp', 'pelunasan', 'deposit'])
             ->latest()
             ->get();
 
@@ -37,7 +39,7 @@ class BookingController extends Controller
             $nama_kota_booking = $user->asal_kota;
             $jaminan_default = 1;
         }
-        $mobils = Mobil::approved()->whereNotIn('status', [Mobil::STATUS_RUSAK, Mobil::STATUS_MAINTENANCE])->get();
+        $mobils = Mobil::with('masterMobil.tipe')->approved()->whereNotIn('status', [Mobil::STATUS_RUSAK, Mobil::STATUS_MAINTENANCE])->get();
         if ($mobils->isEmpty()) {
             return redirect()->back()->with('error', 'Belum ada mobil tersedia.');
         }
@@ -73,9 +75,12 @@ class BookingController extends Controller
 
         // ✅ Cek profile lengkap
         if (!$user->alamat || !$user->no_hp || !$user->asal_kota) {
-            return response()->json([
-                'status' => 'incomplete_profile'
-            ]);
+            if ($request->wantsJson()) {
+                return response()->json(['status' => 'incomplete_profile'], 422);
+            }
+
+            return redirect()->route('profile.edit')
+                ->with('error', 'Profil belum lengkap. Lengkapi alamat, nomor HP, dan asal kota terlebih dahulu.');
         }
 
         // ✅ Validasi input
@@ -87,7 +92,7 @@ class BookingController extends Controller
             'mobils.*.pakai_supir'     => 'required|in:0,1',
             'asal_kota'                => 'required|in:1,2',
             'nama_kota'                => 'required_if:asal_kota,2|nullable|string',
-            'jaminan'                  => 'required|in:1,2',
+            'jaminan'                  => 'required|in:1,2,3',
         ], [
             'mobils.required'                   => 'Pilih minimal satu mobil.',
             'mobils.*.mobil_id.required'        => 'Mobil harus dipilih.',
@@ -136,7 +141,7 @@ class BookingController extends Controller
 
         $riwayats = Booking::where('user_id', $userId)
             ->whereIn('status', [0, 3]) // canceled & done
-            ->with(['details.mobil.masterMobil', 'details.supir.user', 'pembayaranDp', 'pelunasan'])
+            ->with(['details.mobil.masterMobil', 'details.supir.user', 'pembayaranDp', 'pelunasan', 'deposit'])
             ->latest()
             ->get();
 

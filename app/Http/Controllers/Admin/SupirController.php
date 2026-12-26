@@ -78,6 +78,7 @@ class SupirController extends Controller
      */
     public function show(Supir $supir)
     {
+        $supir->load('user');
         return view('admin.supir.show', compact('supir'));
     }
 

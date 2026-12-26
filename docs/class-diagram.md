@@ -68,6 +68,7 @@ classDiagram
         +int user_id
         +int status
         +int status_approval
+        +bool aktif
         +string gambar
         +getIsAvailable() bool
         +getStatusText() string
@@ -254,7 +255,7 @@ classDiagram
 | User | `users` | Akun semua peran; `aktif = 0` menolak login |
 | Supir | `supirs` | Data sopir dan ketersediaannya; identitas (nama, surel, nomor HP) ada pada User |
 | TipeMobil, MasterMobil | `tipe_mobils`, `master_mobils` | Pengelompokan armada menjadi tipe dan model |
-| Mobil | `mobils` | Unit armada; `isAvailableFor` memeriksa bentrok jadwal berdasarkan tumpang tindih tanggal |
+| Mobil | `mobils` | Unit armada; `isAvailableFor` memeriksa bentrok jadwal berdasarkan tumpang tindih tanggal dan status `aktif` |
 | MobilImage | `mobil_images` | Foto tambahan unit |
 | Booking | `bookings` | Satu pesanan pelanggan; menyimpan jaminan, uang muka, dan total |
 | BookingDetail | `booking_details` | Satu unit mobil dalam pesanan beserta jadwal dan sopir yang bertugas |

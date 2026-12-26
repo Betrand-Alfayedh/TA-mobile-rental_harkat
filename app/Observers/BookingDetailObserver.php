@@ -21,20 +21,27 @@ class BookingDetailObserver
     {
         $booking = $detail->booking;
 
-        if (!$booking) return;
+        if (! $booking) {
+            return;
+        }
 
-        $details = $booking->details;
+        // Selalu baca ulang dari DB agar tidak memakai cache relasi lama saat multi-unit diperbarui.
+        $statuses = $booking->details()->pluck('status')->map(fn ($s) => (int) $s);
+
+        if ($statuses->isEmpty()) {
+            return;
+        }
 
         // Semua canceled → booking canceled
-        if ($details->every(fn($d) => $d->status === 0)) {
+        if ($statuses->every(fn ($s) => $s === 0)) {
             $booking->status = 0;
         }
         // Semua done → booking done
-        elseif ($details->every(fn($d) => $d->status === 3)) {
+        elseif ($statuses->every(fn ($s) => $s === 3)) {
             $booking->status = 3;
         }
-        // Ada yang ongoing → booking ongoing
-        elseif ($details->contains(fn($d) => $d->status === 2)) {
+        // Ada yang ongoing, atau campuran unit sudah selesai + masih booked → tetap ongoing
+        elseif ($statuses->contains(2) || ($statuses->contains(3) && $statuses->contains(1))) {
             $booking->status = 2;
         }
         // Default: booked

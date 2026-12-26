@@ -256,6 +256,11 @@ class AdminProvider extends ChangeNotifier {
         bookingId: b.id,
       );
 
+  Future<Hasil> refundDeposit(BookingAdminModel b) => _aksi(
+        () => ApiService.call('POST', ApiConstants.adminBookingRefundDeposit(b.id)),
+        bookingId: b.id,
+      );
+
   Future<Hasil> tugaskan(int bookingId, UnitAdminModel u) => _aksi(
         () => ApiService.call('POST', ApiConstants.detailPenugasan(u.id)),
         bookingId: bookingId,

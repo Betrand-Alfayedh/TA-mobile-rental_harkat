@@ -60,6 +60,7 @@ class ApiConstants {
 
   static String adminBooking(int id)        => '$adminBookings/$id';
   static String adminBookingBatal(int id)   => '$adminBookings/$id/cancel';
+  static String adminBookingRefundDeposit(int id) => '$adminBookings/$id/refund-deposit';
   static String pembayaranVerifikasi(int id) => '$adminPembayaran/$id/verifikasi';
   static String pembayaranTolak(int id)     => '$adminPembayaran/$id/tolak';
   static String pembayaranLunas(int id)     => '$adminPembayaran/$id/lunas';

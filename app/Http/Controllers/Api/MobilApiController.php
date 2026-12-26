@@ -56,7 +56,7 @@ class MobilApiController extends Controller
      */
     public function show(int $id)
     {
-        $mobil = Mobil::with('masterMobil.tipe', 'images')->findOrFail($id);
+        $mobil = Mobil::with('masterMobil.tipe', 'images')->approved()->findOrFail($id);
 
         return response()->json([
             'status'  => true,
@@ -72,7 +72,7 @@ class MobilApiController extends Controller
      */
     public function tipeIndex()
     {
-        $tipes = TipeMobil::all(['id', 'nama_tipe']);
+        $tipes = TipeMobil::all(['id', 'nama_tipe', 'nominal_deposit']);
 
         return response()->json([
             'status'  => true,

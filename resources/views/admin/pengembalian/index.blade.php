@@ -1,47 +1,61 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="container">
-        <h1 class="text-2xl font-bold mb-6">Pengembalian Mobil</h1>
+    <div class="mb-6">
+        <h1 class="text-2xl">Pengembalian Mobil</h1>
+        <p class="mt-1 text-sm text-hk-mute">Unit kendaraan yang sedang disewa dan siap diproses pengembaliannya.</p>
+    </div>
 
-        @if (session('success'))
-            <div class="mb-4 px-4 py-2 bg-green-100 text-green-800 rounded-md shadow">
-                {{ session('success') }}
-            </div>
-        @endif
-        
-        <table class="w-full border-collapse">
+    <x-admin.flash />
+
+    <div class="overflow-x-auto rounded-2xl">
+        <table>
             <thead>
-                <tr class="bg-gray-100">
-                    <th class="border px-4 py-2">Booking ID</th>
-                    <th class="border px-4 py-2">Customer</th>
-                    <th class="border px-4 py-2">Mobil</th>
-                    <th class="border px-4 py-2">Jadwal kembali</th>
-                    <th class="border px-4 py-2">Aksi</th>
+                <tr>
+                    <th>Pesanan</th>
+                    <th>Pelanggan</th>
+                    <th>Unit Mobil</th>
+                    <th>Jadwal Kembali</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($pelunasan as $p)
+                @forelse ($bookings as $booking)
                     <tr>
-                        <td class="border px-4 py-2">{{ $p->booking_id }}</td>
-                        <td class="border px-4 py-2">{{ $p->booking->user->name }}</td>
+                        <td class="mono font-medium text-hk-ink">#{{ $booking->id }}</td>
+                        <td class="font-medium text-hk-ink">{{ $booking->user->name }}</td>
                         <td>
-                            @foreach ($p->booking->details as $detail)
-                                {{ $detail->mobil->nama_mobil }} <br>
-                            @endforeach
+                            <div class="space-y-1">
+                                @foreach ($booking->details as $detail)
+                                    <div>
+                                        {{ $detail->mobil->nama_mobil }}
+                                        <span class="mono text-xs text-hk-mute">({{ $detail->mobil->plat_nomor }})</span>
+                                    </div>
+                                @endforeach
+                            </div>
                         </td>
-                        <td class="border px-4 py-2">
-                            @foreach ($p->booking->details as $detail)
-                                {{ $detail->tanggal_selesai_format }} <br>
-                            @endforeach
+                        <td class="whitespace-nowrap text-hk-mute">
+                            <div class="space-y-1">
+                                @foreach ($booking->details as $detail)
+                                    <div>{{ $detail->tanggal_selesai_format }}</div>
+                                @endforeach
+                            </div>
                         </td>
-
-                        <td class="border px-4 py-2">
-                            <a href="{{ route('admin.pengembalian.show', $p->id) }}"
-                                class="px-3 py-1 bg-blue-500 text-white rounded-lg">Proses</a>
+                        <td class="whitespace-nowrap">
+                            <a href="{{ route('admin.pengembalian.show', $booking->id) }}"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-hk-ink px-3.5 py-1.5 text-xs font-medium text-white hover:bg-black">
+                                Proses
+                                <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                            </a>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="5" class="!py-10 text-center text-hk-mute">
+                            Tidak ada unit yang sedang disewa untuk dikembalikan.
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>

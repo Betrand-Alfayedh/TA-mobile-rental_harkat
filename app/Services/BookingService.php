@@ -30,7 +30,8 @@ class BookingService
         $booking = DB::transaction(function () use ($userId, $data) {
             // Kunci baris mobil: dua booking bersamaan untuk mobil yang sama diproses bergantian,
             // sehingga pengecekan bentrok di bawah ini tidak bisa lolos dua-duanya.
-            $mobils = Mobil::whereIn('id', collect($data['mobils'])->pluck('mobil_id')->unique())
+            $mobils = Mobil::with('masterMobil.tipe')
+                ->whereIn('id', collect($data['mobils'])->pluck('mobil_id')->unique())
                 ->lockForUpdate()->get()->keyBy('id');
 
             $items = [];
@@ -51,13 +52,28 @@ class BookingService
                 $items[] = compact('mobil', 'sewa', 'kembali', 'lama', 'harga') + ['supir' => (int) $item['pakai_supir']];
             }
 
+            if ((int) $data['jaminan'] === Booking::JAMINAN_SUPIR
+                && collect($items)->contains(fn ($i) => ! $i['supir'])) {
+                throw new \DomainException('Opsi "Tanpa Jaminan Aset (Dengan Supir)" hanya berlaku jika semua mobil disewa dengan supir.');
+            }
+
             $total = array_sum(array_column($items, 'harga'));
+            // Deposit hanya dikenakan untuk opsi deposit (jaminan=1) pada unit lepas kunci.
+            $nominalDeposit = (int) $data['jaminan'] === Booking::JAMINAN_DEPOSIT
+                ? array_sum(array_map(
+                    fn ($i) => $i['supir'] ? 0 : (int) ($i['mobil']->masterMobil?->tipe?->nominal_deposit ?? 0),
+                    $items
+                ))
+                : 0;
 
             $booking = Booking::create([
                 'user_id'         => $userId,
                 'tanggal_booking' => now(),
                 'total_harga'     => $total,
                 'uang_muka'       => (int) ($total / 2),
+                'nominal_deposit' => $nominalDeposit,
+                'potongan_deposit' => 0,
+                'status_deposit'  => Booking::DEPOSIT_TIDAK_ADA,
                 'status'          => Booking::STATUS_BOOKED,
                 'asal_kota'       => $data['asal_kota'],
                 'nama_kota'       => $data['nama_kota'] ?? null,
@@ -83,25 +99,32 @@ class BookingService
 
             Pembayaran::create([
                 'booking_id'  => $booking->id,
-                'jenis'       => 1,
+                'jenis'       => Pembayaran::JENIS_DP,
                 'jumlah'      => $booking->uang_muka,
                 'jatuh_tempo' => $jatuhTempo,
             ]);
 
+            if ($nominalDeposit > 0) {
+                Pembayaran::create([
+                    'booking_id'  => $booking->id,
+                    'jenis'       => Pembayaran::JENIS_DEPOSIT,
+                    'jumlah'      => $nominalDeposit,
+                    'keterangan'  => 'Uang jaminan (deposit) kendaraan',
+                    'jatuh_tempo' => $jatuhTempo,
+                ]);
+            }
+
             return $booking;
         });
 
-        $booking->load(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'user']);
+        $booking->load(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'deposit', 'user']);
 
-        // Kirim email setelah respons dikirim: SMTP lambat/gagal tidak boleh menggagalkan booking
-        // yang sudah tersimpan atau membuat klien timeout.
-        defer(function () use ($booking) {
-            try {
-                $booking->user->notify(new DpReminderNotification($booking, $booking->pembayaranDp));
-            } catch (\Throwable $e) {
-                Log::warning('Email DP gagal dikirim: ' . $e->getMessage());
-            }
-        });
+        // Kirim lewat antrean (ShouldQueue): bila SMTP/antrean gagal, booking yang sudah tersimpan tetap aman.
+        try {
+            $booking->user->notify(new DpReminderNotification($booking, $booking->pembayaranDp));
+        } catch (\Throwable $e) {
+            Log::warning('Email DP gagal diantrekan: ' . $e->getMessage());
+        }
 
         return $booking;
     }
@@ -137,12 +160,10 @@ class BookingService
             return $locked;
         });
 
-        defer(function () use ($booking, $reason) {
-            try {
-                $booking->user->notify(new BookingCanceledNotification($booking, $reason));
-            } catch (\Throwable $e) {
-                Log::warning('Email pembatalan gagal dikirim: ' . $e->getMessage());
-            }
-        });
+        try {
+            $booking->user->notify(new BookingCanceledNotification($booking, $reason));
+        } catch (\Throwable $e) {
+            Log::warning('Email pembatalan gagal diantrekan: ' . $e->getMessage());
+        }
     }
 }

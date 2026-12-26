@@ -125,6 +125,7 @@ class _BookingCard extends StatelessWidget {
     final t         = GoogleFonts.plusJakartaSans;
     final dp        = booking.pembayaranDp;
     final pelunasan = booking.pelunasan;
+    final deposit   = booking.deposit;
     final firstCar  = booking.details.isNotEmpty ? booking.details.first : null;
     final st        = bookingStatusStyle(booking.status);
     final foto      = firstCar?.mobil?.primaryImage ?? '';
@@ -207,27 +208,55 @@ class _BookingCard extends StatelessWidget {
             const InfoBanner('Menunggu verifikasi admin'),
           ],
 
-          // ── Pelunasan (muncul setelah DP lunas) ─────────
+          // ── Deposit jaminan (muncul jika opsi deposit dipilih) ──
+          if (deposit != null) ...[
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text('Deposit jaminan', style: t(fontSize: 12.5, color: AppColors.muted)),
+              Text(Formatters.toRupiah(deposit.jumlah),
+                  style: t(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            ]),
+            const SizedBox(height: 8),
+            if (deposit.sudahBayar)
+              InfoBanner('Deposit: ${booking.statusDepositLabel ?? 'Ditahan'}')
+            else if (deposit.menungguVerifik)
+              const InfoBanner('Deposit menunggu verifikasi admin')
+            else if (!booking.isCanceled)
+              SecondaryButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PaymentScreen(booking: booking, pembayaran: deposit))),
+                child: Text('Bayar Deposit Jaminan', style: t(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+              ),
+          ],
+
+          // ── Pelunasan / Denda (muncul setelah DP lunas) ─
           if (dp != null && dp.sudahBayar && pelunasan != null && !pelunasan.sudahBayar) ...[
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text('Pelunasan', style: t(fontSize: 12.5, color: AppColors.muted)),
+              Text(pelunasan.adalahDenda ? 'Denda keterlambatan' : 'Pelunasan',
+                  style: t(fontSize: 12.5, color: pelunasan.adalahDenda ? AppColors.error : AppColors.muted,
+                      fontWeight: pelunasan.adalahDenda ? FontWeight.w600 : FontWeight.w400)),
               Text(Formatters.toRupiah(pelunasan.jumlah).replaceFirst('Rp ', 'Rp'),
-                  style: t(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                  style: t(fontSize: 15, fontWeight: FontWeight.w800,
+                      color: pelunasan.adalahDenda ? AppColors.error : AppColors.ink)),
             ]),
             const SizedBox(height: 10),
             if (pelunasan.menungguVerifik)
-              const InfoBanner('Pelunasan menunggu verifikasi admin')
+              InfoBanner(pelunasan.adalahDenda ? 'Pembayaran denda menunggu verifikasi admin' : 'Pelunasan menunggu verifikasi admin')
             else
               PrimaryButton(
-                label: 'Bayar Pelunasan',
+                label: pelunasan.adalahDenda ? 'Bayar Denda Sekarang' : 'Bayar Pelunasan',
                 trailingIcon: Icons.arrow_forward_rounded,
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PaymentScreen(booking: booking, pembayaran: pelunasan))),
               ),
           ],
 
-          // ── Batalkan (hanya selama DP belum lunas; setelah itu hubungi admin) ──
-          if (booking.isBooked && !(dp?.sudahBayar ?? false)) ...[
+          // ── Batalkan (hanya selama belum ada pembayaran diajukan/lunas; setelah itu hubungi admin) ──
+          if (booking.isBooked &&
+              !(dp?.sudahBayar ?? false) &&
+              !(dp?.menungguVerifik ?? false) &&
+              !(deposit?.sudahBayar ?? false) &&
+              !(deposit?.menungguVerifik ?? false) &&
+              booking.statusDeposit != 1) ...[
             const SizedBox(height: 6),
             SizedBox(
               width: double.infinity,

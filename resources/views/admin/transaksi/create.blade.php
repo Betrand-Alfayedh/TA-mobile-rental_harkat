@@ -59,8 +59,9 @@
                             <label for="jaminan" class="text-sm font-medium text-gray-700">Jaminan</label>
                             <select name="jaminan" id="jaminan" class="{{ $inp }}" required>
                                 <option value="">Pilih jaminan</option>
-                                <option value="1" @selected(old('jaminan') == 1)>KTP atau paspor</option>
-                                <option value="2" @selected(old('jaminan') == 2)>KTP dan motor (untuk warga Yogyakarta)</option>
+                                <option value="1" @selected(old('jaminan') == 1)>KTP, SIM A &amp; Deposit Uang</option>
+                                <option value="2" @selected(old('jaminan') == 2)>KTP, Motor &amp; STNK (untuk warga Yogyakarta)</option>
+                                <option value="3" @selected(old('jaminan') == 3)>Tanpa jaminan aset (khusus dengan supir)</option>
                             </select>
                         </div>
                     </div>
@@ -118,6 +119,10 @@
                                 <dt class="text-white/60">Sisa saat sewa</dt>
                                 <dd id="sumSisa" class="font-semibold">Rp 0</dd>
                             </div>
+                            <div id="sumDepositRow" class="flex items-baseline justify-between gap-3 hidden">
+                                <dt class="text-white/60">Deposit jaminan</dt>
+                                <dd id="sumDeposit" class="font-semibold text-amber-300">Rp 0</dd>
+                            </div>
                         </div>
                     </dl>
 
@@ -171,7 +176,8 @@
                             <option value="">Pilih mobil</option>
                             @foreach ($mobils as $mobil)
                                 <option value="{{ $mobil->id }}" data-harga="{{ $mobil->harga_sewa }}"
-                                    data-harga-allin="{{ $mobil->harga_all_in ?? $mobil->harga_sewa }}">
+                                    data-harga-allin="{{ $mobil->harga_all_in ?? $mobil->harga_sewa }}"
+                                    data-deposit="{{ (int) ($mobil->masterMobil?->tipe?->nominal_deposit ?? 0) }}">
                                     {{ $mobil->masterMobil->nama }} &middot; {{ $mobil->merk }}
                                 </option>
                             @endforeach

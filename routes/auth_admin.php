@@ -34,6 +34,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:Admin'])->grou
     Route::post('booking/cek-mobil', [CekMobilController::class, 'checkMobils'])->name('booking.cekMobil');
     Route::resource('booking', BookingController::class)->only(['index', 'create', 'store']);
     Route::post('/booking/{booking}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
+    Route::put('/booking/{booking}/refund-deposit', [BookingController::class, 'refundDeposit'])->name('booking.refundDeposit');
     Route::patch('/booking/{detail}/konfirmasi-jemput', [BookingController::class, 'konfirmasiJemput'])
         ->name('booking.konfirmasiJemput');
     Route::get('detail/{detail}/laporan-kondisi', [LaporanKondisiController::class, 'show'])->name('laporan-kondisi.show');

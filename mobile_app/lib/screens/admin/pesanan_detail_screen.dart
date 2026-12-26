@@ -87,6 +87,22 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
           BarisInfo('Sisa tagihan', Formatters.toRupiah(b.sisaTagihan)),
           if (b.asalKotaLabel != null) BarisInfo('Asal kota', b.namaKota != null && b.namaKota!.isNotEmpty ? b.namaKota! : b.asalKotaLabel!),
           if (b.jaminanLabel != null) BarisInfo('Jaminan', b.jaminanLabel!),
+          if (b.nominalDeposit > 0) ...[
+            BarisInfo('Deposit', '${Formatters.toRupiah(b.nominalDeposit)} (${b.statusDepositLabel ?? '-'})'),
+            if (b.potonganDeposit > 0)
+              BarisInfo('Potongan denda', Formatters.toRupiah(b.potonganDeposit), warnaNilai: AppColors.warning),
+            if (b.bisaRefundDeposit) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _refundDeposit(context, b),
+                  icon: const Icon(Icons.savings_outlined, size: 18),
+                  label: Text('Kembalikan deposit (${Formatters.toRupiah(b.sisaRefundDeposit)})'),
+                ),
+              ),
+            ],
+          ],
         ]),
       );
 
@@ -127,7 +143,14 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
       );
 
   Widget _unit(BuildContext context, AdminProvider prov, BookingAdminModel b, UnitAdminModel u) {
-    final jemputBisa = b.status == 1 && u.status == 1;
+    final jemputBisa = b.status != 0 && u.status == 1;
+    final supirSiap  = !u.pakaiSupir || u.supirId != null;
+    final bolehJemput = !prov.submitting && jemputBisa && b.dpLunas && b.depositSiap && supirSiap;
+    final labelJemput = !b.dpLunas
+        ? 'Jemput (DP belum lunas)'
+        : (!b.depositSiap
+            ? 'Jemput (Deposit belum lunas)'
+            : (!supirSiap ? 'Jemput (Belum ada sopir)' : 'Konfirmasi jemput'));
     return BagianKartu(
       judul: u.namaLengkap.isEmpty ? 'Mobil' : u.namaLengkap,
       aksi: StatusPill(label: labelStatusPesanan(u.status), color: warnaStatusPesanan(u.status)),
@@ -157,10 +180,10 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
             ),
           if (u.status == 1)
             ElevatedButton.icon(
-              // Jemput hanya bila pesanan Booked dan DP lunas; alasannya ditampilkan agar tidak membingungkan.
-              onPressed: (prov.submitting || !jemputBisa || !b.dpLunas) ? null : () => _jemput(context, b, u),
+              // Jemput butuh DP (+ deposit bila ada) lunas dan sopir sudah ditugaskan untuk unit bersopir.
+              onPressed: bolehJemput ? () => _jemput(context, b, u) : null,
               icon: const Icon(Icons.key_rounded, size: 18),
-              label: Text(b.dpLunas ? 'Konfirmasi jemput' : 'Jemput (DP belum lunas)'),
+              label: Text(labelJemput),
             ),
           if (u.bisaLaporSebelum)
             OutlinedButton(onPressed: () => _laporan_(context, b, u, 1), child: Text(u.laporanSebelum == null ? 'Lapor sebelum' : 'Ubah laporan sebelum')),
@@ -230,6 +253,18 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
       ),
     ));
     if (terkirim == true && context.mounted) tampilkanSnack(context, 'Laporan kondisi tersimpan.');
+  }
+
+  Future<void> _refundDeposit(BuildContext context, BookingAdminModel b) async {
+    final prov = context.read<AdminProvider>();
+    final ya = await konfirmasi(context,
+        judul: 'Kembalikan deposit?',
+        isi: 'Tandai deposit sebesar ${Formatters.toRupiah(b.sisaRefundDeposit)} sudah dikembalikan ke ${b.penyewaNama}?',
+        tombol: 'Kembalikan',
+        warna: AppColors.success);
+    if (!ya || !context.mounted) return;
+    final h = await prov.refundDeposit(b);
+    if (context.mounted) tampilkanHasil(context, h.galat, 'Deposit berhasil ditandai dikembalikan.');
   }
 
   Future<void> _batalkan(BuildContext context, BookingAdminModel b) async {

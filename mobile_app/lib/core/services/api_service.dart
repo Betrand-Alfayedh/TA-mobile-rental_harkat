@@ -46,7 +46,7 @@ class ApiResponse<T> {
 
 class ApiService {
   /// Maximum time to wait for any single request.
-  static const Duration _timeout = Duration(seconds: 10);
+  static const Duration _timeout = Duration(seconds: 25);
 
   /// Pembuatan booking menulis banyak data di server, beri waktu lebih lama agar tidak timeout
   /// padahal booking sudah tersimpan (yang membuat user menekan ulang dan memesan dua kali).
@@ -103,7 +103,7 @@ class ApiService {
   static ApiResponse<Map<String, dynamic>> _networkError(Object e) {
     String msg;
     if (e is SocketException)  msg = 'Tidak dapat terhubung ke server. Pastikan server menyala dan HP/laptop terhubung WiFi yang sama.';
-    else if (e is TimeoutException) msg = 'Koneksi timeout. Server tidak merespons dalam 10 detik.';
+    else if (e is TimeoutException) msg = 'Koneksi timeout. Server tidak merespons dalam ${_timeout.inSeconds} detik.';
     else if (e is HttpException)    msg = 'Kesalahan jaringan: ${e.message}';
     else                            msg = 'Terjadi kesalahan: ${e.toString()}';
     return ApiResponse(success: false, message: msg, statusCode: 0);
@@ -308,12 +308,15 @@ class ApiService {
   }
 
   static Future<ApiResponse<Map<String, dynamic>>> estimateBooking(
-      List<Map<String, dynamic>> mobils) async {
+      List<Map<String, dynamic>> mobils, {int? jaminan}) async {
     try {
       final res = await http.post(
         Uri.parse(ApiConstants.bookingEstimate),
         headers: await _headers(auth: true),
-        body: jsonEncode({'mobils': mobils}),
+        body: jsonEncode({
+          'mobils': mobils,
+          if (jaminan != null) 'jaminan': jaminan,
+        }),
       ).timeout(_timeout);
       return _parse(res);
     } catch (e) {

@@ -58,6 +58,12 @@ class PembayaranUploadApiTest extends TestCase
         $this->assertSame(3, (int) $this->dp->fresh()->metode_pembayaran);
     }
 
+    public function test_cash_is_not_an_accepted_method_for_customer_uploads(): void
+    {
+        $this->unggah(UploadedFile::fake()->image('b.jpg'), ['metode_pembayaran' => 1])->assertStatus(422)->assertJsonValidationErrors(['metode_pembayaran']);
+        $this->assertNull($this->dp->fresh()->foto_bukti);
+    }
+
     public function test_invalid_files_are_rejected_and_nothing_changes(): void
     {
         $this->unggah(UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'))->assertStatus(422)->assertJsonValidationErrors(['bukti_bayar']);

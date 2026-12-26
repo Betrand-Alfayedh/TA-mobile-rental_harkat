@@ -25,6 +25,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _navIndex = 0;
+  // Tab lain baru dibangun saat pertama kali dibuka agar Beranda tidak dibanjiri request paralel.
+  final Set<int> _opened = {0};
 
   static const _items = [
     NavItem(Icons.home_outlined, Icons.home_rounded, 'Beranda'),
@@ -33,6 +35,11 @@ class _HomeScreenState extends State<HomeScreen> {
     NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
   ];
 
+  void _pilihTab(int i) => setState(() {
+        _navIndex = i;
+        _opened.add(i);
+      });
+
   @override
   Widget build(BuildContext context) {
     // Tamu hanya melihat katalog; tab lain minta login (juga agar tidak memanggil API yang butuh token).
@@ -40,15 +47,21 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: IndexedStack(index: _navIndex, children: [
-        _HomeTab(onProfil: () => setState(() => _navIndex = 3)),
-        masuk ? const BookingListScreen() : const _GerbangTamu(judul: 'Booking Anda'),
-        masuk ? const RiwayatScreen() : const _GerbangTamu(judul: 'Riwayat sewa'),
-        masuk ? const ProfileScreen() : const _GerbangTamu(judul: 'Profil'),
+        _HomeTab(onProfil: () => _pilihTab(3)),
+        !_opened.contains(1)
+            ? const SizedBox.shrink()
+            : (masuk ? const BookingListScreen() : const _GerbangTamu(judul: 'Booking Anda')),
+        !_opened.contains(2)
+            ? const SizedBox.shrink()
+            : (masuk ? const RiwayatScreen() : const _GerbangTamu(judul: 'Riwayat sewa')),
+        !_opened.contains(3)
+            ? const SizedBox.shrink()
+            : (masuk ? const ProfileScreen() : const _GerbangTamu(judul: 'Profil')),
       ]),
       bottomNavigationBar: FloatingNavBar(
         items: _items,
         index: _navIndex,
-        onTap: (i) => setState(() => _navIndex = i),
+        onTap: _pilihTab,
       ),
     );
   }
@@ -99,10 +112,11 @@ class _HomeTabState extends State<_HomeTab> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final p = context.read<MobilProvider>();
-      p.loadTipes();
-      p.applyFilter(search: '', type: _tipe);
+      // Muat katalog terlebih dahulu, lalu filter tipe secara berurutan agar tidak saling mengantri.
+      await p.applyFilter(search: '', type: _tipe);
+      if (mounted) await p.loadTipes();
     });
   }
 

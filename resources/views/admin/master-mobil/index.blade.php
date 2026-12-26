@@ -1,128 +1,123 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div>
-        <h2 class="text-2xl font-bold mb-6">Model Mobil</h2>
-
-        @if (session('success'))
-            <div class="mb-4 bg-green-100 text-green-800 px-4 py-2 rounded-lg">
-                {{ session('success') }}
-            </div>
-        @endif
-
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl">Model Mobil</h1>
+            <p class="mt-1 text-sm text-hk-mute">Master model kendaraan beserta kelompok jenisnya.</p>
+        </div>
         <a href="{{ route('admin.master-mobils.create') }}"
-            class="mb-6 inline-flex items-center gap-2 bg-hk-ink hover:bg-black text-white font-medium px-5 py-2.5 rounded-xl shadow transition">
+            class="inline-flex items-center gap-2 rounded-xl bg-hk-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-black">
+            <i data-lucide="plus" class="h-4 w-4"></i>
             Tambah Model Mobil
         </a>
+    </div>
 
+    <x-admin.flash />
 
-        <table class="w-full border-collapse bg-white rounded-xl overflow-hidden shadow">
-            <thead class="bg-hk-panel text-hk-mute">
+    <div class="overflow-x-auto rounded-2xl">
+        <table>
+            <thead>
                 <tr>
-                    <th class="px-4 py-3 text-left">No</th>
-                    <th class="px-4 py-3 text-left">Nama</th>
-                    <th class="px-4 py-3 text-left">Jenis</th>
-                    <th class="px-4 py-3 text-left">Aksi</th>
+                    <th>No</th>
+                    <th>Nama Model</th>
+                    <th>Jenis Mobil</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($masterMobils as $m)
-                    <tr class="border-b hover:bg-gray-50 transition">
-                        <td class="px-4 py-3">{{ $loop->iteration }}</td>
-                        <td class="px-4 py-3 font-medium text-gray-800">{{ $m->nama }}</td>
-                        <td class="px-4 py-3">
+                @forelse ($masterMobils as $m)
+                    <tr>
+                        <td class="mono text-hk-mute">{{ $loop->iteration }}</td>
+                        <td class="font-medium text-hk-ink">{{ $m->nama }}</td>
+                        <td>
                             <select
-                                class="tipe-select w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-gray-50 
-                                    focus:outline-none focus:ring-2 focus:ring-hk-ink focus:border-hk-ink 
-                                    transition cursor-pointer  hover:bg-white"
+                                class="tipe-select w-full max-w-xs cursor-pointer px-3 py-1.5 text-sm"
                                 data-id="{{ $m->id }}"
                                 data-nama="{{ $m->nama }}">
                                 @foreach ($tipeMobils as $tipe)
-                                    <option value="{{ $tipe->id }}" {{ $m->tipe_id == $tipe->id ? 'selected' : '' }}>
+                                    <option value="{{ $tipe->id }}" @selected($m->tipe_id == $tipe->id)>
                                         {{ $tipe->nama_tipe }}
                                     </option>
                                 @endforeach
                             </select>
                         </td>
-                        <td class="px-4 py-3">
-                            <a href="{{ route('admin.master-mobils.edit', $m->id) }}" class="text-blue-500 hover:underline">Edit</a>
+                        <td class="whitespace-nowrap">
+                            <a href="{{ route('admin.master-mobils.edit', $m->id) }}" title="Edit"
+                                class="inline-flex rounded-lg p-1 hover:bg-hk-panel">
+                                <i data-lucide="pencil" class="h-4 w-4"></i>
+                            </a>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="4" class="!py-10 text-center text-hk-mute">Belum ada data model mobil.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
-        <div class="mt-4">
-            {{ $masterMobils->links() }}
-        </div>
+    </div>
+
+    <div class="mt-4">
+        {{ $masterMobils->links() }}
     </div>
 @endsection
+
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.tipe-select').forEach(select => {
-                select.addEventListener('change', function() {
-                    let id = this.dataset.id;
-                    let tipe_id = this.value;
-                    let row = this.closest('tr');
-                    let namaMobil = this.dataset.nama;
-                    let newTipeText = this.options[this.selectedIndex].text; // ambil nama tipe baru
-                    let oldTipeText = this.getAttribute('data-current-text'); // nama tipe lama
+            document.querySelectorAll('.tipe-select').forEach((select) => {
+                select.setAttribute('data-current', select.value);
+                select.setAttribute('data-current-text', select.options[select.selectedIndex].text.trim());
 
-                    Swal.fire({
-                        title: 'Konfirmasi Perubahan',
-                        html: `Yakin mau ganti tipe mobil <b>${namaMobil}</b> dari <b>${oldTipeText}</b> ke <b>${newTipeText}</b>?`,
+                select.addEventListener('change', function () {
+                    const id = this.dataset.id;
+                    const tipeId = this.value;
+                    const row = this.closest('tr');
+                    const namaMobil = this.dataset.nama;
+                    const newTipeText = this.options[this.selectedIndex].text.trim();
+                    const oldTipeText = this.getAttribute('data-current-text');
+
+                    window.hkConfirm({
+                        title: 'Ubah jenis mobil?',
+                        html: `Ubah jenis model <b>${namaMobil}</b> dari <b>${oldTipeText}</b> menjadi <b>${newTipeText}</b>?`,
                         icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#10B981',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Ya, update!',
-                        cancelButtonText: 'Batal'
+                        confirmText: 'Ya, perbarui',
                     }).then((result) => {
-                        if (result.isConfirmed) {
-                            fetch(`/admin/master-mobils/${id}/update-tipe`, {
-                                    method: 'PATCH',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                    },
-                                    body: JSON.stringify({
-                                        tipe_id
-                                    })
-                                })
-                                .then(res => res.json())
-                                .then(data => {
-                                    if (data.success) {
-                                        Swal.fire({
-                                            toast: true,
-                                            position: 'top-end',
-                                            icon: 'success',
-                                            title: data.message,
-                                            showConfirmButton: false,
-                                            timer: 2000,
-                                            timerProgressBar: true
-                                        });
-
-                                        row.classList.add('bg-green-50');
-                                        setTimeout(() => row.classList.remove(
-                                            'bg-green-50'), 1200);
-
-                                        // update data-current biar konsisten
-                                        this.setAttribute('data-current', tipe_id);
-                                        this.setAttribute('data-current-text',
-                                            newTipeText);
-                                    }
-                                })
-                                .catch(err => console.error(err));
-                        } else {
-                            // ❌ batal → balikin dropdown ke value lama
+                        if (!result.isConfirmed) {
                             this.value = this.getAttribute('data-current');
+                            return;
                         }
+
+                        fetch(`/admin/master-mobils/${id}/update-tipe`, {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({ tipe_id: tipeId }),
+                        })
+                            .then((res) => res.json())
+                            .then((data) => {
+                                if (data.success) {
+                                    window.hkToast(data.message || 'Jenis mobil berhasil diperbarui.');
+                                    row.classList.add('bg-emerald-50/60');
+                                    setTimeout(() => row.classList.remove('bg-emerald-50/60'), 1200);
+                                    this.setAttribute('data-current', tipeId);
+                                    this.setAttribute('data-current-text', newTipeText);
+                                } else {
+                                    this.value = this.getAttribute('data-current');
+                                    window.hkAlert('Gagal memperbarui', data.message || 'Terjadi kesalahan.');
+                                }
+                            })
+                            .catch((err) => {
+                                console.error(err);
+                                this.value = this.getAttribute('data-current');
+                                window.hkAlert('Terjadi kesalahan', 'Tidak dapat menghubungi server.');
+                            });
                     });
                 });
-
-                // simpan value & text awal
-                select.setAttribute('data-current', select.value);
-                select.setAttribute('data-current-text', select.options[select.selectedIndex].text);
             });
         });
     </script>

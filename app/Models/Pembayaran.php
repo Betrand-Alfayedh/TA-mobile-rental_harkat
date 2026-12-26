@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pembayaran extends Model
 {
+    public const JENIS_DP        = 1;
+    public const JENIS_PELUNASAN = 2;
+    public const JENIS_DEPOSIT   = 3;
+
     protected $table = 'pembayarans';
 
     protected $fillable = [
@@ -41,9 +45,10 @@ class Pembayaran extends Model
     }
     public function getJenisTextAttribute()
     {
-        return match ($this->jenis) {
-            1 => 'DP',
-            2 => 'Pelunasan',
+        return match ((int) $this->jenis) {
+            self::JENIS_DP        => 'DP',
+            self::JENIS_PELUNASAN => 'Pelunasan',
+            self::JENIS_DEPOSIT   => 'Deposit',
             default => '-',
         };
     }
@@ -83,12 +88,17 @@ class Pembayaran extends Model
     public function alasanTidakBisaUpload(): ?string
     {
         $booking = $this->booking;
-        $isDp    = (int) $this->jenis === 1;
+        $jenis   = (int) $this->jenis;
+        $isDp    = $jenis === self::JENIS_DP;
+        $isDep   = $jenis === self::JENIS_DEPOSIT;
 
         if ($isDp && $booking->status !== Booking::STATUS_BOOKED) {
             return 'Booking ini sudah dibatalkan atau tidak aktif.';
         }
-        if (! $isDp) { // pelunasan/denda: dibayar saat atau setelah sewa, setelah DP lunas
+        if ($isDep && $booking->status === Booking::STATUS_CANCELED) {
+            return 'Booking ini sudah dibatalkan.';
+        }
+        if (! $isDp && ! $isDep) { // pelunasan/denda: dibayar saat atau setelah sewa, setelah DP lunas
             if ($booking->status === Booking::STATUS_CANCELED) {
                 return 'Booking ini sudah dibatalkan.';
             }
@@ -99,7 +109,7 @@ class Pembayaran extends Model
         if ((int) $this->status_pembayaran === 1) {
             return 'Pembayaran sudah dikonfirmasi oleh admin.';
         }
-        // Batas waktu hanya berlaku untuk DP (pelunasan tetap harus dibayar walau terlambat).
+        // Batas waktu hanya berlaku untuk DP (pelunasan & deposit tetap boleh diunggah selama belum batal).
         if ($isDp && (int) $this->status_pembayaran === 0 && $this->jatuh_tempo && $this->jatuh_tempo->isPast()) {
             return 'Batas waktu pembayaran sudah lewat.';
         }

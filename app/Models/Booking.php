@@ -21,6 +21,14 @@ class Booking extends Model
     const STATUS_ONGOING  = 2;
     const STATUS_DONE     = 3;
 
+    const JAMINAN_DEPOSIT = 1; // KTP, SIM A & Deposit Uang
+    const JAMINAN_MOTOR   = 2; // KTP, Motor & STNK
+    const JAMINAN_SUPIR   = 3; // Tanpa jaminan aset (dengan supir)
+
+    const DEPOSIT_TIDAK_ADA    = 0;
+    const DEPOSIT_DITAHAN      = 1;
+    const DEPOSIT_DIKEMBALIKAN = 2;
+
     /** 
      * ==============================
      *  Mass Assignment
@@ -35,6 +43,9 @@ class Booking extends Model
         'status',       // 0=canceled, 1=booked, 2=ongoing, 3=done
         'jaminan',
         'uang_muka',
+        'nominal_deposit',
+        'potongan_deposit',
+        'status_deposit',
         'total_harga',
     ];
 
@@ -49,6 +60,8 @@ class Booking extends Model
         'tanggal_booking_format',
         'total_harga_rp',
         'uang_muka_rp',
+        'nominal_deposit_rp',
+        'status_deposit_label',
         'status_label',
         'status_badge',
     ];
@@ -58,11 +71,13 @@ class Booking extends Model
      *  Relationships
      * ==============================
      */
-    /** Customer hanya boleh membatalkan sendiri selama booking masih "booked" dan DP belum lunas. */
+    /** Customer hanya boleh membatalkan sendiri selama masih "booked" serta DP & deposit belum dibayar/sedang diverifikasi. */
     public function canBeCanceledByCustomer(): bool
     {
-        return $this->status === self::STATUS_BOOKED
-            && (int) $this->pembayaranDp?->status_pembayaran !== 1;
+        return (int) $this->status === self::STATUS_BOOKED
+            && ! in_array((int) $this->pembayaranDp?->status_pembayaran, [1, 2], true)
+            && (int) $this->status_deposit !== self::DEPOSIT_DITAHAN
+            && ! in_array((int) $this->deposit?->status_pembayaran, [1, 2], true);
     }
 
     public function user()
@@ -83,7 +98,15 @@ class Booking extends Model
     }
     public function pelunasan()
     {
-        return $this->hasOne(Pembayaran::class)->where('jenis', 2);
+        // Prioritaskan tagihan pelunasan/denda yang belum lunas (0/2) agar tagihan denda terpisah muncul di aplikasi.
+        return $this->hasOne(Pembayaran::class)
+            ->where('jenis', Pembayaran::JENIS_PELUNASAN)
+            ->orderByRaw('CASE WHEN status_pembayaran = 1 THEN 1 ELSE 0 END')
+            ->orderByDesc('id');
+    }
+    public function deposit()
+    {
+        return $this->hasOne(Pembayaran::class)->where('jenis', Pembayaran::JENIS_DEPOSIT);
     }
 
 
@@ -127,11 +150,33 @@ class Booking extends Model
     // Label Jaminan
     protected function jaminanLabel(): Attribute
     {
-        return Attribute::get(fn() => match ($this->jaminan) {
-            1 => 'KTP/Passport',
-            2 => 'KTP & Motor',
+        return Attribute::get(fn() => match ((int) $this->jaminan) {
+            self::JAMINAN_DEPOSIT => 'KTP, SIM A & Deposit Uang',
+            self::JAMINAN_MOTOR   => 'KTP, Motor & STNK',
+            self::JAMINAN_SUPIR   => 'Tanpa Jaminan Aset (Dengan Supir)',
             default => '-',
         });
+    }
+
+    protected function nominalDepositRp(): Attribute
+    {
+        return Attribute::get(
+            fn() => 'Rp ' . number_format((int) ($this->nominal_deposit ?? 0), 0, ',', '.')
+        );
+    }
+
+    protected function statusDepositLabel(): Attribute
+    {
+        return Attribute::get(fn() => match ((int) $this->status_deposit) {
+            self::DEPOSIT_DITAHAN      => 'Ditahan',
+            self::DEPOSIT_DIKEMBALIKAN => ((int) $this->potongan_deposit > 0) ? 'Dikembalikan (Dipotong Denda)' : 'Dikembalikan Penuh',
+            default                    => ((int) $this->nominal_deposit > 0) ? 'Menunggu Pembayaran' : 'Tidak Ada',
+        });
+    }
+
+    public function getSisaRefundDepositAttribute(): int
+    {
+        return max(0, (int) $this->nominal_deposit - (int) $this->potongan_deposit);
     }
 
     // Format Harga

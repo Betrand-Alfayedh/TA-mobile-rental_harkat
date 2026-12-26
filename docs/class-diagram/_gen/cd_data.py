@@ -8,7 +8,7 @@ CLS = {
  "LaporanKondisi": (None, ["id: int","booking_detail_id: int","jenis: int","kondisi: int","catatan: string","foto: string"], []),
  "User": (None, ["id: int","name: string","email: string","role: int","no_hp: string","aktif: bool"], ["getRoleName(): string","isRole(roleName): bool"]),
  "Supir": (None, ["id: int","user_id: int","status: int","status_approval: int"], ["getIsAvailable(): bool"]),
- "Mobil": (None, ["id: int","master_mobil_id: int","plat_nomor: string","merk: string","tahun: int","harga_sewa: decimal","status: int"], ["getHargaPerHari(pakaiSupir): int","isAvailableFor(start, end): bool"]),
+ "Mobil": (None, ["id: int","master_mobil_id: int","plat_nomor: string","merk: string","tahun: int","harga_sewa: decimal","status: int","aktif: bool"], ["getHargaPerHari(pakaiSupir): int","isAvailableFor(start, end): bool"]),
  "MasterMobil": (None, ["id: int","nama: string","tipe_id: int"], []),
  "MobilImage": (None, ["id: int","mobil_id: int","image_path: string"], []),
  "TipeMobil": (None, ["id: int","nama_tipe: string"], []),

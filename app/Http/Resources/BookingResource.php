@@ -21,6 +21,12 @@ class BookingResource extends JsonResource
             'jaminan_label'         => $this->jaminan_label,
             'uang_muka'             => (int) $this->uang_muka,
             'uang_muka_rp'          => $this->uang_muka_rp,
+            'nominal_deposit'       => (int) ($this->nominal_deposit ?? 0),
+            'nominal_deposit_rp'    => $this->nominal_deposit_rp,
+            'potongan_deposit'      => (int) ($this->potongan_deposit ?? 0),
+            'sisa_refund_deposit'   => $this->sisa_refund_deposit,
+            'status_deposit'        => (int) ($this->status_deposit ?? 0),
+            'status_deposit_label'  => $this->status_deposit_label,
             'total_harga'           => (int) $this->total_harga,
             'total_harga_rp'        => $this->total_harga_rp,
             'status'                => $this->status,
@@ -33,6 +39,9 @@ class BookingResource extends JsonResource
             ),
             'pelunasan'             => new PembayaranResource(
                 $this->whenLoaded('pelunasan')
+            ),
+            'deposit'               => new PembayaranResource(
+                $this->whenLoaded('deposit')
             ),
             'created_at'            => $this->created_at,
         ];

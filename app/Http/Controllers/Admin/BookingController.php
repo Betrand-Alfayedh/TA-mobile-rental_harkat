@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Notifications\JobAssignedEmail;
 use App\Services\BookingService;
 use App\Services\JemputService;
+use App\Services\PengembalianService;
 use App\Services\PenugasanService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -50,7 +51,7 @@ class BookingController extends Controller
     public function create()
     {
         $pelanggans = User::where('role', 4)->where('aktif', true)->get();
-        $mobils = Mobil::with('masterMobil')->approved()
+        $mobils = Mobil::with('masterMobil.tipe')->approved()
             ->whereNotIn('status', [Mobil::STATUS_RUSAK, Mobil::STATUS_MAINTENANCE])->get(); // bentrok tanggal dicek lewat Cek mobil tersedia
         if ($mobils->isEmpty()) {
             return redirect()->back()->with('error', 'Belum ada mobil tersedia.');
@@ -113,6 +114,17 @@ class BookingController extends Controller
         }
 
         return back()->with('success', 'Booking #' . $booking->id . ' dibatalkan dan customer diberi tahu lewat email.');
+    }
+
+    public function refundDeposit(Booking $booking, PengembalianService $service)
+    {
+        try {
+            $service->refundDeposit($booking);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Deposit booking #' . $booking->id . ' berhasil ditandai dikembalikan (Rp ' . number_format($booking->sisa_refund_deposit, 0, ',', '.') . ').');
     }
 
     public function assignJobSupir(Request $request, BookingDetail $bookingDtl, PenugasanService $service)

@@ -7,6 +7,7 @@
     $history ??= false;
     $dp = $booking->pembayaranDp;
     $pelunasan = $booking->pelunasan;
+    $deposit = $booking->deposit;
     $rp = fn($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
 
     [$statusLabel, $statusClass] = match ($booking->status) {
@@ -74,17 +75,47 @@
                         <dd class="font-semibold text-ink">{{ $booking->uang_muka_rp }}</dd>
                     </div>
                     @if ($pelunasan)
+                        @php $adalahDenda = str_contains(strtolower((string) $pelunasan->keterangan), 'denda'); @endphp
                         <div class="flex items-baseline justify-between gap-3">
-                            <dt class="text-ink/55">Pelunasan</dt>
+                            <dt class="text-ink/55">{{ $adalahDenda ? 'Denda keterlambatan' : 'Pelunasan' }}</dt>
                             <dd class="font-semibold text-ink">
                                 {{ $rp($pelunasan->jumlah) }}
-                                <span class="ml-1 text-xs font-medium {{ (int) $pelunasan->status_pembayaran === 1 ? 'text-emerald-700' : 'text-amber-700' }}">
-                                    {{ (int) $pelunasan->status_pembayaran === 1 ? 'Lunas' : 'Belum lunas' }}
+                                <span class="ml-1 text-xs font-medium {{ (int) $pelunasan->status_pembayaran === 1 ? 'text-emerald-700' : ((int) $pelunasan->status_pembayaran === 2 ? 'text-amber-700' : 'text-red-700') }}">
+                                    {{ (int) $pelunasan->status_pembayaran === 1 ? 'Lunas' : ((int) $pelunasan->status_pembayaran === 2 ? 'Verifikasi' : 'Belum lunas') }}
+                                </span>
+                            </dd>
+                        </div>
+                    @endif
+                    @if ($deposit)
+                        <div class="flex items-baseline justify-between gap-3">
+                            <dt class="text-ink/55">Deposit jaminan</dt>
+                            <dd class="font-semibold text-ink">
+                                {{ $rp($deposit->jumlah) }}
+                                <span class="ml-1 text-xs font-medium {{ (int) $deposit->status_pembayaran === 1 ? 'text-emerald-700' : ((int) $deposit->status_pembayaran === 2 ? 'text-amber-700' : 'text-red-700') }}">
+                                    {{ (int) $deposit->status_pembayaran === 1 ? $booking->status_deposit_label : ((int) $deposit->status_pembayaran === 2 ? 'Verifikasi' : 'Belum bayar') }}
                                 </span>
                             </dd>
                         </div>
                     @endif
                 </dl>
+
+                @if (! $history && $pelunasan && (int) $pelunasan->status_pembayaran === 0 && (int) ($dp?->status_pembayaran) === 1)
+                    @php $adalahDendaBtn = str_contains(strtolower((string) $pelunasan->keterangan), 'denda'); @endphp
+                    <div class="mt-4">
+                        <a href="{{ route('pembayaran.show', ['booking' => $booking->id, 'pembayaran_id' => $pelunasan->id]) }}" class="btn btn-primary !py-2 text-xs">
+                            {{ $adalahDendaBtn ? 'Bayar denda keterlambatan' : 'Bayar pelunasan' }}
+                            <span class="btn-icon"><x-line-icon name="arrow-up-right" class="h-3.5 w-3.5" /></span>
+                        </a>
+                    </div>
+                @endif
+
+                @if (! $history && $deposit && (int) $deposit->status_pembayaran === 0)
+                    <div class="mt-4">
+                        <a href="{{ route('pembayaran.show', ['booking' => $booking->id, 'pembayaran_id' => $deposit->id]) }}" class="btn btn-outline !py-2 text-xs">
+                            Bayar deposit jaminan <span class="btn-icon"><x-line-icon name="arrow-up-right" class="h-3.5 w-3.5" /></span>
+                        </a>
+                    </div>
+                @endif
 
                 @if (! $history && $dp)
                     <div class="mt-6 border-t border-line pt-5">

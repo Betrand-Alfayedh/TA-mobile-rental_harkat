@@ -51,40 +51,51 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3 lg:items-start">
-        {{-- Pesanan terbaru --}}
-        <div class="panel min-w-0 lg:col-span-2">
-            <div class="flex items-center justify-between pr-2">
-                <span class="label !pb-2.5">Pesanan terbaru</span>
-                <a href="{{ route('admin.booking.index') }}" class="text-xs text-hk-mute hover:text-hk-ink">Lihat semua</a>
-            </div>
-            <div class="panel-card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table style="box-shadow:none;border-radius:0">
-                        <thead>
-                            <tr>
-                                <th>No.</th>
-                                <th>Pelanggan</th>
-                                <th>Tanggal</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($terbaru as $b)
+        <div class="min-w-0 space-y-6 lg:col-span-2">
+            {{-- Grafik perbandingan pendapatan 6 bulan terakhir --}}
+            <x-admin.pendapatan-chart
+                :tren="$trenPendapatan"
+                judul="Pendapatan 6 bulan terakhir"
+                subjudul="Pendapatan bulan ini (kas lunas DP + Pelunasan)"
+                tinggi="h-60"
+                :tautanRekap="route('admin.rekap')"
+            />
+
+            {{-- Pesanan terbaru --}}
+            <div class="panel min-w-0">
+                <div class="flex items-center justify-between pr-2">
+                    <span class="label !pb-2.5">Pesanan terbaru</span>
+                    <a href="{{ route('admin.booking.index') }}" class="text-xs text-hk-mute hover:text-hk-ink">Lihat semua</a>
+                </div>
+                <div class="panel-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table style="box-shadow:none;border-radius:0">
+                            <thead>
                                 <tr>
-                                    <td class="mono text-hk-mute">#{{ $b->id }}</td>
-                                    <td class="font-medium">{{ $b->user->name ?? '-' }}</td>
-                                    <td class="whitespace-nowrap text-hk-mute">{{ $b->tanggal_booking_format }}</td>
-                                    <td class="mono whitespace-nowrap">{{ $b->total_harga_rp }}</td>
-                                    <td>{!! $b->status_badge !!}</td>
+                                    <th>No.</th>
+                                    <th>Pelanggan</th>
+                                    <th>Tanggal</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="!py-10 text-center text-hk-mute">Belum ada pesanan. Buat pesanan pertama dari tombol di atas.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @forelse ($terbaru as $b)
+                                    <tr>
+                                        <td class="mono text-hk-mute">#{{ $b->id }}</td>
+                                        <td class="font-medium">{{ $b->user->name ?? '-' }}</td>
+                                        <td class="whitespace-nowrap text-hk-mute">{{ $b->tanggal_booking_format }}</td>
+                                        <td class="mono whitespace-nowrap">{{ $b->total_harga_rp }}</td>
+                                        <td>{!! $b->status_badge !!}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="!py-10 text-center text-hk-mute">Belum ada pesanan. Buat pesanan pertama dari tombol di atas.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

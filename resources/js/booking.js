@@ -60,15 +60,43 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ===== JAMINAN =====
+    // Opsi "Tanpa jaminan aset (dengan supir)" (3) hanya aktif bila seluruh mobil memakai supir.
+    function syncJaminan() {
+        const jaminanEl = document.getElementById("jaminan");
+        if (!jaminanEl) return;
+        const optSupir = jaminanEl.querySelector('option[value="3"]');
+        if (!optSupir) return;
+        const list = items();
+        const semuaSupir = list.length > 0 && list.every(el => el.querySelector(".pakai-supir-checkbox").checked);
+        optSupir.disabled = !semuaSupir;
+        optSupir.hidden = !semuaSupir;
+        if (!semuaSupir && jaminanEl.value === "3") {
+            jaminanEl.value = "1";
+        }
+    }
+
     // ===== HARGA =====
     function hitungRingkasan() {
+        syncJaminan();
         const list = items();
         const total = list.reduce((sum, el) => sum + (parseInt(el.dataset.total) || 0), 0);
+        const jaminanEl = document.getElementById("jaminan");
+        const pakaiDeposit = jaminanEl?.value === "1";
+        const totalDeposit = pakaiDeposit
+            ? list.reduce((sum, el) => sum + (parseInt(el.dataset.deposit) || 0), 0)
+            : 0;
 
         document.getElementById("sumCount").textContent = list.length;
         document.getElementById("sumTotal").textContent = rp(total);
         document.getElementById("sumDp").textContent = rp(Math.floor(total / 2));
         document.getElementById("sumSisa").textContent = rp(total - Math.floor(total / 2));
+        const depRow = document.getElementById("sumDepositRow");
+        const depVal = document.getElementById("sumDeposit");
+        if (depRow && depVal) {
+            depRow.classList.toggle("hidden", totalDeposit <= 0);
+            depVal.textContent = rp(totalDeposit);
+        }
         document.getElementById("totalHarga").value = total;
     }
 
@@ -82,9 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const harga = select.value ? parseInt(opt.dataset.harga) : 0;
         const allIn = select.value ? parseInt(opt.dataset.hargaAllin) : 0;
+        const deposit = select.value && !pakaiSupir ? (parseInt(opt.dataset.deposit) || 0) : 0;
+        item.dataset.deposit = deposit;
 
         info.innerHTML = select.value
-            ? `Lepas kunci <b class="text-ink">${rp(harga)}</b>/hari &middot; Dengan supir <b class="text-ink">${rp(allIn)}</b>/hari`
+            ? `Lepas kunci <b class="text-ink">${rp(harga)}</b>/hari &middot; Dengan supir <b class="text-ink">${rp(allIn)}</b>/hari` +
+              (deposit > 0 ? ` &middot; Deposit <b class="text-ink">${rp(deposit)}</b>` : "")
             : "";
 
         if (select.value && !isNaN(sewa) && !isNaN(kembali) && kembali > sewa) {
@@ -247,6 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("asalKota").addEventListener("change", e => {
         document.getElementById("namaKotaWrapper").classList.toggle("hidden", e.target.value !== "2");
     });
+    document.getElementById("jaminan")?.addEventListener("change", hitungRingkasan);
 
     // Bila ada isian wajib yang kosong di mobil lain, geser ke mobil itu agar pesan validasi terlihat.
     form.addEventListener("invalid", e => {

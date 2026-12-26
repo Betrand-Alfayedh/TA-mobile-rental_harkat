@@ -8,9 +8,11 @@ use App\Models\Mobil;
 use App\Models\Pembayaran;
 use App\Models\Pengembalian;
 use App\Models\User;
+use App\Notifications\DendaKeterlambatanNotification;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PengembalianService
@@ -24,10 +26,14 @@ class PengembalianService
     public function catat(int $detailId, array $data, ?UploadedFile $gambar = null, ?User $oleh = null): Pengembalian
     {
         $path = null;
+        $potonganDeposit = 0;
+        $sisaTagihanDenda = 0;
+        $customer = null;
 
         try {
-            return DB::transaction(function () use ($detailId, $data, $gambar, $oleh, &$path) {
-                $detail = BookingDetail::with(['mobil', 'booking'])->lockForUpdate()->findOrFail($detailId);
+            $pengembalian = DB::transaction(function () use ($detailId, $data, $gambar, $oleh, &$path, &$potonganDeposit, &$sisaTagihanDenda, &$customer) {
+                $detail = BookingDetail::with(['mobil', 'booking.user'])->lockForUpdate()->findOrFail($detailId);
+                $customer = $detail->booking?->user;
 
                 if ($detail->pengembalian()->exists()) {
                     throw new \DomainException('Unit mobil ini sudah dikembalikan sebelumnya.');
@@ -68,7 +74,25 @@ class PengembalianService
                 $pengembalian->save();
 
                 if ($pengembalian->denda_flag) {
-                    $this->tagihkanDenda($detail->booking, $pengembalian->nominal_denda);
+                    $sisaDenda = (int) $pengembalian->nominal_denda;
+                    $booking   = $detail->booking;
+
+                    // Jika ada deposit yang ditahan, potong denda keterlambatan dari deposit terlebih dahulu.
+                    if ((int) $booking->status_deposit === Booking::DEPOSIT_DITAHAN) {
+                        $sisaDeposit = $booking->sisa_refund_deposit;
+                        $potong      = min($sisaDenda, $sisaDeposit);
+                        if ($potong > 0) {
+                            $booking->increment('potongan_deposit', $potong);
+                            $potonganDeposit = $potong;
+                            $sisaDenda -= $potong;
+                        }
+                    }
+
+                    $sisaTagihanDenda = $sisaDenda;
+
+                    if ($sisaDenda > 0) {
+                        $this->tagihkanDenda($booking, $sisaDenda);
+                    }
                 }
 
                 $detail->update(['status' => Booking::STATUS_DONE]); // observer menyesuaikan status booking
@@ -88,6 +112,31 @@ class PengembalianService
             }
             throw $e;
         }
+
+        if ($pengembalian->denda_flag && $customer) {
+            try {
+                $customer->notify(new DendaKeterlambatanNotification($pengembalian, $potonganDeposit, $sisaTagihanDenda));
+            } catch (\Throwable $e) {
+                Log::warning('Email notifikasi denda gagal diantrekan: ' . $e->getMessage());
+            }
+        }
+
+        return $pengembalian;
+    }
+
+    /** Tandai uang deposit sudah dikembalikan (penuh atau sisa setelah potongan denda). */
+    public function refundDeposit(Booking $booking): Booking
+    {
+        if ((int) $booking->status_deposit !== Booking::DEPOSIT_DITAHAN) {
+            throw new \DomainException('Tidak ada uang deposit yang sedang ditahan.');
+        }
+        if (! in_array((int) $booking->status, [Booking::STATUS_DONE, Booking::STATUS_CANCELED], true)) {
+            throw new \DomainException('Deposit hanya dapat dikembalikan setelah seluruh unit selesai atau pesanan dibatalkan.');
+        }
+
+        $booking->update(['status_deposit' => Booking::DEPOSIT_DIKEMBALIKAN]);
+
+        return $booking;
     }
 
     /** Tambahkan denda ke pelunasan yang belum dibayar; jika sudah lunas/belum ada, buat tagihan denda terpisah. */

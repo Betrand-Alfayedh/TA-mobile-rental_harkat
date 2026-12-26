@@ -26,8 +26,9 @@ class MobilResource extends JsonResource
                 'nama'     => $this->masterMobil->nama,
                 'tipe'     => $this->masterMobil->tipe
                     ? [
-                        'id'        => $this->masterMobil->tipe->id,
-                        'nama_tipe' => $this->masterMobil->tipe->nama_tipe,
+                        'id'              => $this->masterMobil->tipe->id,
+                        'nama_tipe'       => $this->masterMobil->tipe->nama_tipe,
+                        'nominal_deposit' => (int) ($this->masterMobil->tipe->nominal_deposit ?? 0),
                     ]
                     : null,
             ]),

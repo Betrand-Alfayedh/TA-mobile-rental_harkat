@@ -7,7 +7,6 @@ use App\Models\Booking;
 use App\Models\Pembayaran;
 use App\Models\User;
 use App\Notifications\PembayaranDitolakNotification;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -22,78 +21,105 @@ class PembayaranService
     /** Pembayaran berstatus menunggu verifikasi (ada bukti) → lunas. */
     public function verifikasi(Pembayaran $pembayaran, ?User $oleh = null): Pembayaran
     {
-        $pembayaran->loadMissing(['booking.user', 'booking.details.mobil']);
+        return DB::transaction(function () use ($pembayaran, $oleh) {
+            $locked = Pembayaran::with(['booking.user', 'booking.details.mobil', 'booking.pembayaranDp'])
+                ->lockForUpdate()->findOrFail($pembayaran->id);
 
-        if ((int) $pembayaran->status_pembayaran !== 2 || ! $pembayaran->foto_bukti) {
-            throw new \DomainException('Pembayaran ini tidak dalam status menunggu verifikasi.');
-        }
-        if ($pembayaran->booking->status === Booking::STATUS_CANCELED) {
-            throw new \DomainException('Booking sudah dibatalkan, pembayaran tidak dapat diverifikasi.');
-        }
+            if ((int) $locked->status_pembayaran !== 2 || ! $locked->foto_bukti) {
+                throw new \DomainException('Pembayaran ini tidak dalam status menunggu verifikasi.');
+            }
+            if ((int) $locked->booking->status === Booking::STATUS_CANCELED) {
+                throw new \DomainException('Booking sudah dibatalkan, pembayaran tidak dapat diverifikasi.');
+            }
+            if ((int) $locked->jenis === Pembayaran::JENIS_PELUNASAN && (int) $locked->booking->pembayaranDp?->status_pembayaran !== 1) {
+                throw new \DomainException('Selesaikan pembayaran DP terlebih dahulu.');
+            }
 
-        return $this->selesaikan($pembayaran, null, $oleh);
+            return $this->selesaikanLocked($locked, null, $oleh);
+        });
     }
 
     /** Admin menerima pembayaran langsung (mis. tunai) tanpa bukti unggahan. */
     public function tandaiLunas(Pembayaran $pembayaran, int $metode, ?User $oleh = null): Pembayaran
     {
-        $pembayaran->loadMissing(['booking.user', 'booking.details.mobil']);
-        $booking = $pembayaran->booking;
+        return DB::transaction(function () use ($pembayaran, $metode, $oleh) {
+            $locked = Pembayaran::with(['booking.user', 'booking.details.mobil', 'booking.pembayaranDp'])
+                ->lockForUpdate()->findOrFail($pembayaran->id);
+            $booking = $locked->booking;
 
-        if ((int) $pembayaran->status_pembayaran !== 0) {
-            throw new \DomainException('Hanya pembayaran yang belum dibayar yang dapat ditandai lunas (yang sudah ada bukti: gunakan Verifikasi).');
-        }
-        if ($booking->status === Booking::STATUS_CANCELED) {
-            throw new \DomainException('Booking sudah dibatalkan.');
-        }
-        if ((int) $pembayaran->jenis === 2 && (int) $booking->pembayaranDp?->status_pembayaran !== 1) {
-            throw new \DomainException('Selesaikan pembayaran DP terlebih dahulu.');
-        }
+            if ((int) $locked->status_pembayaran !== 0) {
+                throw new \DomainException('Hanya pembayaran yang belum dibayar yang dapat ditandai lunas (yang sudah ada bukti: gunakan Verifikasi).');
+            }
+            if ((int) $booking->status === Booking::STATUS_CANCELED) {
+                throw new \DomainException('Booking sudah dibatalkan.');
+            }
+            if ((int) $locked->jenis === Pembayaran::JENIS_PELUNASAN && (int) $booking->pembayaranDp?->status_pembayaran !== 1) {
+                throw new \DomainException('Selesaikan pembayaran DP terlebih dahulu.');
+            }
 
-        return $this->selesaikan($pembayaran, $metode, $oleh);
+            return $this->selesaikanLocked($locked, $metode, $oleh);
+        });
     }
 
     /** Kembalikan ke "belum bayar" agar pelanggan dapat mengunggah ulang. */
     public function tolak(Pembayaran $pembayaran, ?string $catatan = null, ?User $oleh = null): Pembayaran
     {
-        if ((int) $pembayaran->status_pembayaran !== 2) {
-            throw new \DomainException('Hanya pembayaran yang menunggu verifikasi yang bisa ditolak.');
+        $fotoLama = null;
+
+        $locked = DB::transaction(function () use ($pembayaran, $catatan, $oleh, &$fotoLama) {
+            $locked = Pembayaran::with(['booking.user', 'booking.details'])
+                ->lockForUpdate()->findOrFail($pembayaran->id);
+
+            if ((int) $locked->status_pembayaran !== 2) {
+                throw new \DomainException('Hanya pembayaran yang menunggu verifikasi yang bisa ditolak.');
+            }
+            if ((int) $locked->booking->status === Booking::STATUS_CANCELED) {
+                throw new \DomainException('Booking sudah dibatalkan, pembayaran tidak dapat ditolak.');
+            }
+
+            $booking = $locked->booking;
+
+            if ((int) $locked->jenis === Pembayaran::JENIS_DP) {
+                // Jatuh tempo DP diperpanjang supaya cron tidak langsung membatalkan booking yang baru ditolak.
+                $awalSewa   = $booking->details->min('tanggal_sewa');
+                $jatuhTempo = now()->addDay();
+                if ($awalSewa) {
+                    $jatuhTempo = $jatuhTempo->min(Carbon::parse($awalSewa)->subHours(2));
+                }
+                $jatuhTempo = $jatuhTempo->max($locked->jatuh_tempo ?? now())->max(now()->addHour());
+            } else {
+                // Non-DP (pelunasan/denda/deposit): beri tambahan minimal 1 hari tanpa terikat jadwal awal sewa.
+                $jatuhTempo = now()->addDay()->max($locked->jatuh_tempo ?? now());
+            }
+
+            $fotoLama = $locked->foto_bukti;
+
+            $locked->update([
+                'status_pembayaran' => 0,
+                'foto_bukti'        => null,
+                'catatan_admin'     => $catatan,
+                'dicatat_oleh'      => $oleh?->id,
+                'jatuh_tempo'       => $jatuhTempo,
+            ]);
+
+            return $locked;
+        });
+
+        if ($fotoLama) {
+            Storage::disk('public')->delete($fotoLama);
         }
 
-        $booking = $pembayaran->booking;
+        $locked->booking->user->notify(new PembayaranDitolakNotification($locked));
 
-        // Jatuh tempo diperpanjang supaya cron tidak langsung membatalkan booking yang baru ditolak.
-        $awalSewa   = $booking->details->min('tanggal_sewa');
-        $jatuhTempo = now()->addDay();
-        if ($awalSewa) {
-            $jatuhTempo = $jatuhTempo->min(Carbon::parse($awalSewa)->subHours(2));
-        }
-
-        if ($pembayaran->foto_bukti) {
-            Storage::disk('public')->delete($pembayaran->foto_bukti);
-        }
-
-        $pembayaran->update([
-            'status_pembayaran' => 0,
-            'foto_bukti'        => null,
-            'catatan_admin'     => $catatan,
-            'dicatat_oleh'      => $oleh?->id,
-            // jangan pernah memperpendek batas yang sudah ada
-            'jatuh_tempo'       => $jatuhTempo->max($pembayaran->jatuh_tempo ?? now())->max(now()->addHour()),
-        ]);
-
-        $booking->user->notify(new PembayaranDitolakNotification($pembayaran));
-
-        return $pembayaran;
+        return $locked;
     }
 
-    /** Kirim invoice PDF ke pelanggan. Mengembalikan pesan galat, atau null bila berhasil. */
+    /** Antrekan pengiriman invoice PDF ke pelanggan agar tidak memblokir respons HTTP. */
     public function kirimInvoice(Pembayaran $pembayaran): ?string
     {
         try {
             $booking = $pembayaran->booking;
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('invoices.pdf', compact('booking', 'pembayaran'))->output();
-            Mail::to($booking->user->email)->send(new InvoiceMail($booking, $pembayaran, $pdf));
+            Mail::to($booking->user->email)->queue(new InvoiceMail($booking, $pembayaran));
         } catch (\Exception $e) {
             return $e->getMessage();
         }
@@ -101,30 +127,30 @@ class PembayaranService
         return null;
     }
 
-    /** Tandai lunas; untuk DP buat tagihan pelunasan sekali saja. Utuh atau tidak sama sekali. */
-    private function selesaikan(Pembayaran $pembayaran, ?int $metode, ?User $oleh): Pembayaran
+    /** Tandai lunas (dipanggil di dalam transaksi dengan baris pembayaran terkunci). */
+    private function selesaikanLocked(Pembayaran $pembayaran, ?int $metode, ?User $oleh): Pembayaran
     {
         $booking = $pembayaran->booking;
 
-        DB::transaction(function () use ($pembayaran, $booking, $metode, $oleh) {
-            $pembayaran->update([
-                'status_pembayaran'  => 1,
-                'metode_pembayaran'  => $metode ?? $pembayaran->metode_pembayaran,
-                'tanggal_pembayaran' => $pembayaran->tanggal_pembayaran ?? now(),
-                'dicatat_oleh'       => $oleh?->id,
-            ]);
+        $pembayaran->update([
+            'status_pembayaran'  => 1,
+            'metode_pembayaran'  => $metode ?? $pembayaran->metode_pembayaran,
+            'tanggal_pembayaran' => $pembayaran->tanggal_pembayaran ?? now(),
+            'dicatat_oleh'       => $oleh?->id,
+        ]);
 
-            if ($pembayaran->jenis == 1) {
-                Pembayaran::firstOrCreate(
-                    ['booking_id' => $booking->id, 'jenis' => 2],
-                    [
-                        'jumlah'            => $booking->total_harga - $pembayaran->jumlah,
-                        'status_pembayaran' => 0,
-                        'jatuh_tempo'       => $booking->details->max('tanggal_kembali'),
-                    ]
-                );
-            }
-        });
+        if ((int) $pembayaran->jenis === Pembayaran::JENIS_DP) {
+            Pembayaran::firstOrCreate(
+                ['booking_id' => $booking->id, 'jenis' => Pembayaran::JENIS_PELUNASAN],
+                [
+                    'jumlah'            => $booking->total_harga - $pembayaran->jumlah,
+                    'status_pembayaran' => 0,
+                    'jatuh_tempo'       => $booking->details->max('tanggal_kembali'),
+                ]
+            );
+        } elseif ((int) $pembayaran->jenis === Pembayaran::JENIS_DEPOSIT) {
+            $booking->update(['status_deposit' => Booking::DEPOSIT_DITAHAN]);
+        }
 
         return $pembayaran;
     }

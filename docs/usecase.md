@@ -52,7 +52,7 @@ Mermaid tidak menyediakan diagram use case bawaan, sehingga notasi UML dipetakan
 | **Pelanggan** | | | |
 | UC5 | Melihat Katalog dan Detail Mobil | Pelanggan | Pelanggan menelusuri, mencari, dan memfilter daftar mobil serta melihat detailnya. |
 | UC6 | Mengecek Ketersediaan dan Estimasi Biaya | Pelanggan | Pelanggan memilih tanggal sewa lalu melihat mobil yang tersedia dan perkiraan biaya serta uang muka. |
-| UC7 | Memesan Mobil | Pelanggan | Pelanggan membuat pesanan satu atau beberapa mobil, dengan atau tanpa sopir. |
+| UC7 | Memesan Mobil | Pelanggan, Admin (atas nama pelanggan; situs web) | Pelanggan membuat pesanan satu atau beberapa mobil, dengan atau tanpa sopir. Admin dapat membuat pesanan yang sama atas nama pelanggan yang datang langsung; batas mulai sewa 3 jam hanya berlaku untuk pelanggan. |
 | UC8 | Mengunggah Bukti Pembayaran | Pelanggan | Pelanggan mengunggah foto bukti pembayaran uang muka, pelunasan, atau denda. |
 | UC9 | Melihat Pesanan dan Riwayat | Pelanggan | Pelanggan memantau status pesanan aktif, tagihan, dan riwayat pesanan. |
 | UC10 | Membatalkan Pesanan | Pelanggan, Admin | Pesanan berstatus *Booked* dibatalkan; pelanggan hanya selama uang muka belum terverifikasi. |
@@ -66,10 +66,10 @@ Mermaid tidak menyediakan diagram use case bawaan, sehingga notasi UML dipetakan
 | UC17 | Mengonfirmasi Jemput Kendaraan | Admin | Admin mengonfirmasi kendaraan diserahkan kepada pelanggan setelah uang muka lunas. |
 | UC18 | Mencatat Pengembalian dan Denda | Admin | Admin mencatat kendaraan kembali; denda keterlambatan dihitung otomatis. |
 | UC19 | Melaporkan Kondisi Kendaraan | Admin, Sopir | Kondisi kendaraan sebelum dan sesudah sewa dicatat beserta foto. |
-| UC20 | Mengelola Armada | Admin | Admin menambah, mengubah, mengatur status, dan menghapus mobil. |
+| UC20 | Mengelola Armada | Admin | Admin menambah, mengubah, mengatur status, dan menonaktifkan mobil; mobil yang belum pernah disewa juga dapat dihapus pada aplikasi mobile. |
 | UC21 | Mengelola Sopir | Admin | Admin menambah dan mengubah akun sopir serta menonaktifkannya. |
-| UC22 | Mengelola Penyewa | Admin | Admin menambah dan mengubah data penyewa. |
-| UC23 | Melihat Rekap Bulanan | Admin | Admin melihat rekap pesanan, pendapatan, dan pemakaian armada per bulan. |
+| UC22 | Mengelola Penyewa | Admin | Admin menambah, mengubah, dan menonaktifkan data penyewa pada situs web. |
+| UC23 | Melihat Rekap Bulanan | Admin | Admin melihat rekap pesanan, pendapatan, dan pemakaian armada per bulan. Admin juga dapat mengunduh laporan penyewaan dalam bentuk PDF. |
 | **Sopir** | | | |
 | UC24 | Mengatur Status Ketersediaan | Sopir | Sopir menandai dirinya tersedia atau libur. |
 | UC25 | Melihat Tawaran Tugas | Sopir | Sopir melihat tawaran tugas yang masih terbuka. |

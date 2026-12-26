@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * @property int $pelanggan_id
@@ -31,10 +32,11 @@ class TransaksiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pelanggan_id'          => 'required|exists:users,id',
+            // hanya akun pelanggan (peran 4) yang aktif; form menyembunyikan yang lain, server tetap memeriksanya
+            'pelanggan_id'          => ['required', Rule::exists('users', 'id')->where('role', 4)->where('aktif', true)],
             'asal_kota'             => 'required|in:1,2',
             'nama_kota'             => 'required_if:asal_kota,2|nullable|string',
-            'jaminan'               => 'required|in:1,2',
+            'jaminan'               => 'required|in:1,2,3',
 
             // Multi-mobil
             'mobils'                => 'required|array|min:1',

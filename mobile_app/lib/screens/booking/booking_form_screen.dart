@@ -34,7 +34,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   // Booking meta
   int    _asalKota  = 1; // 1=Yogyakarta, 2=Luar Kota
   String _namaKota  = '';
-  int    _jaminan   = 1; // 1=KTP/Passport, 2=KTP+Motor
+  int    _jaminan   = 1; // 1=KTP+SIM A+Deposit, 2=KTP+Motor+STNK, 3=Dengan Supir
 
   // Estimate result
   Map<String, dynamic>? _est;
@@ -105,7 +105,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       'tanggal_sewa':    _fmt(_tanggalSewa!),
       'tanggal_kembali': _fmt(_tanggalKembali!),
       'pakai_supir':     _pakaiSupir ? 1 : 0,
-    }]);
+    }], jaminan: _jaminan);
     if (!mounted) return;
 
     setState(() {
@@ -232,7 +232,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                             style: t(fontSize: 12, color: AppColors.muted),
                           ),
                           value: _pakaiSupir,
-                          onChanged: (v) => setState(() { _pakaiSupir = v; _est = null; }),
+                          onChanged: (v) => setState(() {
+                            _pakaiSupir = v;
+                            if (!v && _jaminan == 3) _jaminan = 1;
+                            _est = null;
+                          }),
                           activeThumbColor: Colors.white,
                           activeTrackColor: AppColors.primary,
                           inactiveThumbColor: Colors.white,
@@ -273,15 +277,30 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                       const SectionLabel('Jaminan'),
                       Row(children: [
                         Expanded(child: ChoiceTile(
-                          title: 'KTP / Passport', selected: _jaminan == 1,
-                          onTap: () => setState(() => _jaminan = 1),
+                          title: 'KTP, SIM A & Deposit', selected: _jaminan == 1,
+                          onTap: () => setState(() { _jaminan = 1; _est = null; }),
                         )),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(child: ChoiceTile(
-                          title: 'KTP + Motor', selected: _jaminan == 2,
-                          onTap: () => setState(() => _jaminan = 2),
+                          title: 'KTP, Motor & STNK', selected: _jaminan == 2,
+                          onTap: () => setState(() { _jaminan = 2; _est = null; }),
                         )),
                       ]),
+                      if (_pakaiSupir) ...[
+                        const SizedBox(height: 10),
+                        ChoiceTile(
+                          title: 'Tanpa Jaminan Aset (Dengan Supir)', selected: _jaminan == 3,
+                          onTap: () => setState(() { _jaminan = 3; _est = null; }),
+                        ),
+                      ],
+                      if (_jaminan == 1 && !_pakaiSupir && (_selectedMobil?.masterMobil?.tipe?.nominalDeposit ?? 0) > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8, left: 4),
+                          child: Text(
+                            'Deposit jaminan: ${rp(_selectedMobil!.masterMobil!.tipe!.nominalDeposit)} (dibayar lewat aplikasi & dikembalikan setelah sewa selesai).',
+                            style: t(fontSize: 12, color: AppColors.muted),
+                          ),
+                        ),
                       const SizedBox(height: 24),
 
                       // ── Estimasi ──────────────────────────────
@@ -411,9 +430,10 @@ class _EstimateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t     = GoogleFonts.plusJakartaSans;
-    final total = estimate['total'] as int? ?? 0;
-    final dp    = estimate['uang_muka'] as int? ?? 0;
+    final t       = GoogleFonts.plusJakartaSans;
+    final total   = estimate['total'] as int? ?? 0;
+    final dp      = estimate['uang_muka'] as int? ?? 0;
+    final deposit = estimate['nominal_deposit'] as int? ?? 0;
     return SoftCard(
       color: AppColors.primarySoft,
       padding: const EdgeInsets.all(18),
@@ -427,6 +447,10 @@ class _EstimateCard extends StatelessWidget {
         _EstRow('Total sewa', rp(total)),
         const SizedBox(height: 8),
         _EstRow('DP (50%)', rp(dp)),
+        if (deposit > 0) ...[
+          const SizedBox(height: 8),
+          _EstRow('Deposit jaminan', rp(deposit)),
+        ],
         const Divider(height: 24, color: AppColors.line),
         _EstRow('Sisa pelunasan', rp(total - dp), bold: true),
       ]),

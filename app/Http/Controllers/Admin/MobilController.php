@@ -78,7 +78,7 @@ class MobilController extends Controller
 
     public function show(Mobil $mobil)
     {
-        $mobil->load('images');
+        $mobil->load('masterMobil.tipe', 'images');
         return view('admin.mobil.show', compact('mobil'));
     }
 
@@ -113,24 +113,46 @@ class MobilController extends Controller
         return redirect()->route('admin.mobil.index')->with('success', 'Unit mobil berhasil diperbarui.');
     }
 
-    public function updateStatus($id)
+    public function updateStatus(Request $request, $id)
     {
         $mobil = Mobil::findOrFail($id);
 
-        if ($mobil->status === Mobil::STATUS_MAINTENANCE) {
-            $mobil->status = Mobil::STATUS_TERSEDIA;
-        } elseif ($mobil->status === Mobil::STATUS_TERSEDIA) {
-            $mobil->status = Mobil::STATUS_MAINTENANCE;
-        } else {
-            return response()->json(['success' => false, 'message' => 'Status tidak bisa diubah'], 400);
+        if ($mobil->status === Mobil::STATUS_DISEWA) {
+            return response()->json(['success' => false, 'message' => 'Mobil sedang disewa; ubah status setelah dikembalikan.'], 400);
         }
 
+        if ($request->filled('status')) {
+            $target = (int) $request->input('status');
+            if (! in_array($target, [Mobil::STATUS_TERSEDIA, Mobil::STATUS_MAINTENANCE, Mobil::STATUS_RUSAK], true)) {
+                return response()->json(['success' => false, 'message' => 'Status tidak valid.'], 422);
+            }
+        } else {
+            // Siklus cepat: Rusak → Maintenance → Tersedia ↔ Maintenance
+            $target = match ($mobil->status) {
+                Mobil::STATUS_RUSAK       => Mobil::STATUS_MAINTENANCE,
+                Mobil::STATUS_MAINTENANCE => Mobil::STATUS_TERSEDIA,
+                Mobil::STATUS_TERSEDIA    => Mobil::STATUS_MAINTENANCE,
+                default                   => null,
+            };
+            if ($target === null) {
+                return response()->json(['success' => false, 'message' => 'Status tidak bisa diubah.'], 400);
+            }
+        }
+
+        // Tidak boleh menandai rusak/maintenance bila mobil masih punya pesanan aktif.
+        if ($target !== Mobil::STATUS_TERSEDIA && $mobil->bookingDetails()
+            ->whereIn('status', [\App\Models\Booking::STATUS_BOOKED, \App\Models\Booking::STATUS_ONGOING])->exists()) {
+            return response()->json(['success' => false, 'message' => 'Mobil masih memiliki pesanan aktif; batalkan atau selesaikan dulu.'], 422);
+        }
+
+        $mobil->status = $target;
         $mobil->save();
 
         return response()->json([
-            'success' => true,
-            'new_status' => $mobil->status_text,
-            'badge_class' => $mobil->status_badge_class,
+            'success'         => true,
+            'new_status'      => $mobil->status_text,
+            'new_status_code' => $mobil->status,
+            'badge_class'     => $mobil->status_badge_class,
         ]);
     }
 

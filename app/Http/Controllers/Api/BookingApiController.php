@@ -24,7 +24,7 @@ class BookingApiController extends Controller
             ->where(fn ($q) => $q->whereIn('status', [Booking::STATUS_BOOKED, Booking::STATUS_ONGOING])
                 ->orWhere(fn ($d) => $d->where('status', Booking::STATUS_DONE)
                     ->whereHas('pelunasan', fn ($p) => $p->where('status_pembayaran', '!=', 1))))
-            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan'])
+            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan', 'deposit'])
             ->latest()
             ->get();
 
@@ -76,7 +76,7 @@ class BookingApiController extends Controller
             'mobils.*.pakai_supir'       => 'required|in:0,1',
             'asal_kota'                  => 'required|in:1,2',
             'nama_kota'                  => 'required_if:asal_kota,2|nullable|string',
-            'jaminan'                    => 'required|in:1,2',
+            'jaminan'                    => 'required|in:1,2,3',
         ], [
             'mobils.*.tanggal_sewa.after'    => 'Tanggal sewa minimal ' . BookingService::MIN_LEAD_HOURS . ' jam dari sekarang.',
             'mobils.*.tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal sewa.',
@@ -104,7 +104,7 @@ class BookingApiController extends Controller
     public function show(Request $request, int $id)
     {
         $booking = Booking::where('user_id', $request->user()->id)
-            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan'])
+            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan', 'deposit'])
             ->findOrFail($id);
 
         return response()->json([
@@ -121,12 +121,12 @@ class BookingApiController extends Controller
      */
     public function cancel(Request $request, int $id, BookingService $service)
     {
-        $booking = Booking::where('user_id', $request->user()->id)->with('pembayaranDp')->findOrFail($id);
+        $booking = Booking::where('user_id', $request->user()->id)->with(['pembayaranDp', 'deposit'])->findOrFail($id);
 
         if (! $booking->canBeCanceledByCustomer()) {
             return response()->json([
                 'status'  => false,
-                'message' => 'Booking tidak dapat dibatalkan dari aplikasi (DP sudah dibayar atau booking sudah berjalan). Hubungi admin.',
+                'message' => 'Booking tidak dapat dibatalkan dari aplikasi (pembayaran sudah diajukan/lunas atau booking sudah berjalan). Hubungi admin.',
             ], 422);
         }
 
@@ -148,7 +148,7 @@ class BookingApiController extends Controller
     {
         $riwayats = Booking::where('user_id', $request->user()->id)
             ->whereIn('status', [0, 3])
-            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan'])
+            ->with(['details.mobil.masterMobil.tipe', 'pembayaranDp', 'pelunasan', 'deposit'])
             ->latest()
             ->get();
 
@@ -172,13 +172,16 @@ class BookingApiController extends Controller
             'mobils.*.tanggal_sewa'    => 'required|date',
             'mobils.*.tanggal_kembali' => 'required|date|after_or_equal:mobils.*.tanggal_sewa',
             'mobils.*.pakai_supir'     => 'required|in:0,1',
+            'jaminan'                  => 'nullable|in:1,2,3',
         ]);
 
-        $items = [];
-        $total = 0;
+        $items          = [];
+        $total          = 0;
+        $nominalDeposit = 0;
+        $pakaiDeposit   = (int) $request->input('jaminan', Booking::JAMINAN_DEPOSIT) === Booking::JAMINAN_DEPOSIT;
 
         foreach ($request->mobils as $item) {
-            $mobil          = Mobil::findOrFail($item['mobil_id']);
+            $mobil          = Mobil::with('masterMobil.tipe')->findOrFail($item['mobil_id']);
             $tanggalSewa    = Carbon::parse($item['tanggal_sewa']);
             $tanggalKembali = Carbon::parse($item['tanggal_kembali']);
             $jam            = $tanggalSewa->diffInHours($tanggalKembali);
@@ -186,6 +189,9 @@ class BookingApiController extends Controller
             $harga          = $item['pakai_supir']
                 ? $mobil->harga_all_in * $lama
                 : $mobil->harga_sewa * $lama;
+            $depositUnit    = ($pakaiDeposit && ! $item['pakai_supir'])
+                ? (int) ($mobil->masterMobil?->tipe?->nominal_deposit ?? 0)
+                : 0;
 
             $items[] = [
                 'mobil_id'   => $mobil->id,
@@ -193,17 +199,20 @@ class BookingApiController extends Controller
                 'lama_sewa'  => $lama,
                 'harga_unit' => $item['pakai_supir'] ? $mobil->harga_all_in : $mobil->harga_sewa,
                 'subtotal'   => $harga,
+                'deposit'    => $depositUnit,
             ];
-            $total += $harga;
+            $total          += $harga;
+            $nominalDeposit += $depositUnit;
         }
 
         return response()->json([
             'status'  => true,
             'message' => 'OK',
             'data'    => [
-                'items'     => $items,
-                'total'     => $total,
-                'uang_muka' => (int) ($total / 2),
+                'items'           => $items,
+                'total'           => $total,
+                'uang_muka'       => (int) ($total / 2),
+                'nominal_deposit' => $nominalDeposit,
             ],
         ]);
     }

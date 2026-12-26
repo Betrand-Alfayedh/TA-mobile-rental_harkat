@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminBookingResource;
 use App\Models\Booking;
 use App\Services\BookingService;
+use App\Services\PengembalianService;
 use Illuminate\Http\Request;
 
 /** Pesanan masuk untuk admin. */
@@ -14,7 +15,7 @@ class BookingApiController extends Controller
 {
     use RespondsJson;
 
-    private const RELASI = ['user', 'pembayarans', 'details.mobil.masterMobil.tipe', 'details.supir.user',
+    private const RELASI = ['user', 'pembayarans', 'deposit', 'details.mobil.masterMobil.tipe', 'details.supir.user',
         'details.jobOffers', 'details.pengembalian', 'details.laporanKondisis'];
 
     /** GET /api/admin/bookings?status=&q=&dari=&sampai=&page=&per_page= */
@@ -62,5 +63,22 @@ class BookingApiController extends Controller
         }
 
         return $this->ok(new AdminBookingResource($booking->fresh(self::RELASI)), 'Booking dibatalkan.');
+    }
+
+    /** POST /api/admin/bookings/{id}/refund-deposit */
+    public function refundDeposit(int $id, PengembalianService $service)
+    {
+        $booking = Booking::findOrFail($id);
+
+        try {
+            $service->refundDeposit($booking);
+        } catch (\DomainException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        return $this->ok(
+            new AdminBookingResource($booking->fresh(self::RELASI)),
+            'Deposit berhasil ditandai dikembalikan.'
+        );
     }
 }

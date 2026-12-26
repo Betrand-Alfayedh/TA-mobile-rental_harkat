@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class DpReminderNotification extends Notification
+class DpReminderNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 

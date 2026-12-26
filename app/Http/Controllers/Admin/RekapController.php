@@ -13,7 +13,12 @@ class RekapController extends Controller
     {
         $request->validate(['bulan' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']]);
         $bulan = $request->input('bulan', now()->format('Y-m'));
+        $tahun = (int) substr($bulan, 0, 4);
 
-        return view('admin.rekap.index', ['rekap' => $service->bulanan($bulan), 'bulan' => $bulan]);
+        return view('admin.rekap.index', [
+            'rekap' => $service->bulanan($bulan),
+            'tren'  => $service->trenTahunan($tahun, $bulan),
+            'bulan' => $bulan,
+        ]);
     }
 }

@@ -91,10 +91,11 @@
                             <label for="jaminan" class="mb-1.5 block text-sm font-semibold text-ink/80">Jaminan</label>
                             <select name="jaminan" id="jaminan" class="field" required>
                                 <option value="">Pilih jaminan</option>
-                                <option value="1" {{ $jaminan_default == 1 ? 'selected' : '' }}>KTP atau paspor</option>
-                                <option value="2" {{ $jaminan_default == 2 ? 'selected' : '' }}>KTP dan motor (untuk warga Yogyakarta)</option>
+                                <option value="1" {{ $jaminan_default == 1 ? 'selected' : '' }}>KTP, SIM A &amp; Deposit Uang</option>
+                                <option value="2" {{ $jaminan_default == 2 ? 'selected' : '' }}>KTP, Motor &amp; STNK (untuk warga Yogyakarta)</option>
+                                <option value="3" {{ $jaminan_default == 3 ? 'selected' : '' }}>Tanpa jaminan aset (khusus dengan supir)</option>
                             </select>
-                            <p class="mt-2 text-sm text-ink/50">Jaminan dibawa saat pengambilan mobil dan dikembalikan setelah mobil kembali.</p>
+                            <p class="mt-2 text-sm text-ink/50">Deposit disesuaikan kelas mobil untuk lepas kunci, dibayar lewat aplikasi, dan dikembalikan setelah sewa selesai (dikurangi denda jika ada).</p>
                         </div>
                     </div>
                 </div>
@@ -124,6 +125,10 @@
                             <div class="mt-3 flex items-baseline justify-between gap-3">
                                 <dt class="text-white/55">Sisa saat sewa</dt>
                                 <dd id="sumSisa" class="font-semibold text-white/90">Rp 0</dd>
+                            </div>
+                            <div id="sumDepositRow" class="mt-3 flex items-baseline justify-between gap-3 hidden">
+                                <dt class="text-white/55">Deposit jaminan</dt>
+                                <dd id="sumDeposit" class="font-semibold text-amber-300">Rp 0</dd>
                             </div>
                         </div>
                     </dl>
@@ -186,7 +191,8 @@
                         <option value="">Pilih mobil</option>
                         @foreach ($mobils as $mobil)
                             <option value="{{ $mobil->id }}" data-harga="{{ $mobil->harga_sewa }}"
-                                data-harga-allin="{{ $mobil->harga_all_in ?? $mobil->harga_sewa }}">
+                                data-harga-allin="{{ $mobil->harga_all_in ?? $mobil->harga_sewa }}"
+                                data-deposit="{{ (int) ($mobil->masterMobil?->tipe?->nominal_deposit ?? 0) }}">
                                 {{ $mobil->masterMobil->nama }} &middot; {{ $mobil->merk }}
                             </option>
                         @endforeach

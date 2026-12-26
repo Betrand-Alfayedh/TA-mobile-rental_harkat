@@ -54,6 +54,8 @@ class PembayaranModel {
   bool get sudahBayar       => statusPembayaran == 1;
   bool get menungguVerifik  => statusPembayaran == 2;
   bool get belumBayar       => statusPembayaran == 0;
+  bool get adalahDeposit    => jenis == 3;
+  bool get adalahDenda      => jenis == 2 && (keterangan ?? '').toLowerCase().contains('denda');
 }
 
 class BookingDetailModel {
@@ -113,6 +115,12 @@ class BookingModel {
   final String? jaminanLabel;
   final int uangMuka;
   final String? uangMukaRp;
+  final int nominalDeposit;
+  final String? nominalDepositRp;
+  final int potonganDeposit;
+  final int sisaRefundDeposit;
+  final int statusDeposit;
+  final String? statusDepositLabel;
   final int totalHarga;
   final String? totalHargaRp;
   final int status;
@@ -120,6 +128,7 @@ class BookingModel {
   final List<BookingDetailModel> details;
   final PembayaranModel? pembayaranDp;
   final PembayaranModel? pelunasan;
+  final PembayaranModel? deposit;
 
   const BookingModel({
     required this.id,
@@ -133,6 +142,12 @@ class BookingModel {
     this.jaminanLabel,
     required this.uangMuka,
     this.uangMukaRp,
+    this.nominalDeposit = 0,
+    this.nominalDepositRp,
+    this.potonganDeposit = 0,
+    this.sisaRefundDeposit = 0,
+    this.statusDeposit = 0,
+    this.statusDepositLabel,
     required this.totalHarga,
     this.totalHargaRp,
     required this.status,
@@ -140,6 +155,7 @@ class BookingModel {
     this.details = const [],
     this.pembayaranDp,
     this.pelunasan,
+    this.deposit,
   });
 
   factory BookingModel.fromJson(Map<String, dynamic> json) => BookingModel(
@@ -154,6 +170,12 @@ class BookingModel {
         jaminanLabel:        json['jaminan_label'] as String?,
         uangMuka:            json['uang_muka'] as int? ?? 0,
         uangMukaRp:          json['uang_muka_rp'] as String?,
+        nominalDeposit:      json['nominal_deposit'] as int? ?? 0,
+        nominalDepositRp:    json['nominal_deposit_rp'] as String?,
+        potonganDeposit:     json['potongan_deposit'] as int? ?? 0,
+        sisaRefundDeposit:   json['sisa_refund_deposit'] as int? ?? 0,
+        statusDeposit:       json['status_deposit'] as int? ?? 0,
+        statusDepositLabel:  json['status_deposit_label'] as String?,
         totalHarga:          json['total_harga'] as int? ?? 0,
         totalHargaRp:        json['total_harga_rp'] as String?,
         status:              json['status'] as int? ?? 1,
@@ -171,6 +193,11 @@ class BookingModel {
                 (json['pelunasan'] as Map).isNotEmpty
             ? PembayaranModel.fromJson(
                 json['pelunasan'] as Map<String, dynamic>)
+            : null,
+        deposit: json['deposit'] != null &&
+                (json['deposit'] as Map).isNotEmpty
+            ? PembayaranModel.fromJson(
+                json['deposit'] as Map<String, dynamic>)
             : null,
       );
 

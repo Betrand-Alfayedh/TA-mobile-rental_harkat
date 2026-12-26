@@ -23,6 +23,11 @@
     <label for="nama_tipe" class="text-sm font-medium text-gray-700">Nama jenis</label>
     <input type="text" name="nama_tipe" id="nama_tipe" class="{{ $inp }}" placeholder="Contoh: MPV"
         value="{{ old('nama_tipe', $tipeMobil->nama_tipe ?? '') }}" required>
+
+    <label for="nominal_deposit" class="mt-4 block text-sm font-medium text-gray-700">Nominal deposit (Rp)</label>
+    <input type="number" name="nominal_deposit" id="nominal_deposit" min="0" step="1000" class="{{ $inp }}"
+        placeholder="Contoh: 750000" value="{{ old('nominal_deposit', $tipeMobil->nominal_deposit ?? 0) }}">
+    <p class="mt-1 text-xs text-gray-500">Uang jaminan untuk sewa lepas kunci dengan opsi deposit.</p>
 </section>
 
 <div class="flex items-center justify-end gap-3">
