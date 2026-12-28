@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Percayai header reverse proxy (Cloudflare Tunnel / Nginx) agar asset() & redirect memakai HTTPS dengan benar.
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'auth' => \App\Http\Middleware\Authenticate::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,

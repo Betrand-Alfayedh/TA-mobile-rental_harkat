@@ -113,9 +113,11 @@
                                                             <button type="button"
                                                                 class="konfirmasi-jemput-btn inline-flex items-center gap-1.5 rounded-lg bg-hk-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-black"
                                                                 data-customer="{{ $booking->user->name ?? '-' }}"
-                                                                data-nama="{{ $detail->mobil->masterMobil->nama ?? '-' }}">
+                                                                data-nama="{{ $detail->mobil->masterMobil->nama ?? '-' }}"
+                                                                data-pakai-supir="{{ $detail->pakai_supir ? '1' : '0' }}"
+                                                                data-supir="{{ $detail->supir?->user?->name ?? '' }}">
                                                                 <i data-lucide="check" class="h-3.5 w-3.5 !stroke-white"></i>
-                                                                Konfirmasi Jemput
+                                                                {{ $detail->pakai_supir ? 'Konfirmasi Berangkat' : 'Konfirmasi Jemput' }}
                                                             </button>
                                                         </form>
                                                     @else
@@ -194,10 +196,20 @@
                     const csrfToken = form.querySelector('input[name="_token"]').value;
                     const namaMobil = this.dataset.nama;
                     const namaCustomer = this.dataset.customer;
+                    const pakaiSupir = this.dataset.pakaiSupir === '1';
+                    const namaSupir = (this.dataset.supir || '').trim();
+
+                    const dialogTitle = pakaiSupir ? 'Konfirmasi keberangkatan?' : 'Konfirmasi penjemputan?';
+                    const dialogHtml = pakaiSupir
+                        ? `Konfirmasi bahwa <b>Sopir ${namaSupir || 'yang ditugaskan'}</b> telah membawa unit <b>${namaMobil}</b> untuk menjemput <b>${namaCustomer}</b>?`
+                        : `Konfirmasi bahwa <b>${namaCustomer}</b> telah mengambil unit <b>${namaMobil}</b>?`;
+                    const toastOk = pakaiSupir
+                        ? `Keberangkatan unit ${namaMobil} bersama Sopir ${namaSupir || ''} dikonfirmasi.`
+                        : `Unit ${namaMobil} telah dijemput oleh ${namaCustomer}.`;
 
                     window.hkConfirm({
-                        title: 'Konfirmasi penjemputan?',
-                        html: `Konfirmasi bahwa <b>${namaCustomer}</b> telah mengambil unit <b>${namaMobil}</b>?`,
+                        title: dialogTitle,
+                        html: dialogHtml,
                         icon: 'question',
                         confirmText: 'Ya, konfirmasi',
                     }).then((result) => {
@@ -215,7 +227,7 @@
                             .then((res) => res.json())
                             .then((data) => {
                                 if (data.success) {
-                                    window.hkToast(`Unit ${namaMobil} telah dijemput oleh ${namaCustomer}.`);
+                                    window.hkToast(toastOk);
 
                                     const cell = btn.closest('td');
                                     const badge = document.createElement('span');

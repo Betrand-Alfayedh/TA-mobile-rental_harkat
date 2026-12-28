@@ -35,6 +35,13 @@ class MobilResource extends JsonResource
             'images'          => $this->whenLoaded('images', fn() =>
                 $this->images->map(fn($img) => asset('mobil_images_additionals/' . $img->image_path))
             ),
+            // Hanya tanggal jadwal terisi (tanpa data pribadi pelanggan) agar kalender pemesanan bisa menandainya.
+            'booked_dates'    => $this->whenLoaded('bookingDetails', fn() =>
+                $this->bookingDetails->map(fn($d) => [
+                    'start' => (string) $d->tanggal_sewa,
+                    'end'   => (string) $d->tanggal_kembali,
+                ])->values()
+            ),
         ];
     }
 }

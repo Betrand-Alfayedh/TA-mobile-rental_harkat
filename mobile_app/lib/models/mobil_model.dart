@@ -31,6 +31,35 @@ class MasterMobilModel {
       );
 }
 
+class BookedRange {
+  final DateTime start;
+  final DateTime end;
+
+  const BookedRange({required this.start, required this.end});
+
+  static BookedRange? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final s = DateTime.tryParse(raw['start']?.toString() ?? '');
+    final e = DateTime.tryParse(raw['end']?.toString() ?? '');
+    if (s == null || e == null) return null;
+    return BookedRange(start: s, end: e);
+  }
+
+  /// Apakah tanggal kalender [day] bersinggungan dengan jadwal booking ini?
+  bool coversDay(DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    final s = DateTime(start.year, start.month, start.day);
+    final e = DateTime(end.year, end.month, end.day);
+    return !d.isBefore(s) && !d.isAfter(e);
+  }
+
+  /// Apakah titik waktu [dt] jatuh di dalam rentang booking ini?
+  bool containsInstant(DateTime dt) => !dt.isBefore(start) && !dt.isAfter(end);
+
+  /// Apakah rentang [from..to] bentrok dengan booking ini? (aturan sama dengan server: <= dan >=)
+  bool overlaps(DateTime from, DateTime to) => !start.isAfter(to) && !end.isBefore(from);
+}
+
 class MobilModel {
   final int id;
   final String platNomor;
@@ -43,6 +72,7 @@ class MobilModel {
   final String? gambar;
   final MasterMobilModel? masterMobil;
   final List<String> images;
+  final List<BookedRange> bookedDates;
 
   const MobilModel({
     required this.id,
@@ -56,6 +86,7 @@ class MobilModel {
     this.gambar,
     this.masterMobil,
     this.images = const [],
+    this.bookedDates = const [],
   });
 
   factory MobilModel.fromJson(Map<String, dynamic> json) => MobilModel(
@@ -74,6 +105,11 @@ class MobilModel {
             : null,
         images: (json['images'] as List<dynamic>?)
                 ?.map((e) => e.toString())
+                .toList() ??
+            [],
+        bookedDates: (json['booked_dates'] as List<dynamic>?)
+                ?.map(BookedRange.tryParse)
+                .whereType<BookedRange>()
                 .toList() ??
             [],
       );

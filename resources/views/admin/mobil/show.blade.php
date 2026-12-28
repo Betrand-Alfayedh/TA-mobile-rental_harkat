@@ -44,8 +44,9 @@
         </div>
 
         <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
-            {{-- Foto utama & galeri --}}
-            <div class="panel lg:col-span-7">
+            {{-- Foto utama, galeri & jadwal booking aktif --}}
+            <div class="space-y-6 lg:col-span-7">
+            <div class="panel">
                 <span class="label">Foto kendaraan</span>
                 <div class="panel-card overflow-hidden p-4">
                     <div class="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl border border-hk-line bg-hk-panel/60">
@@ -83,6 +84,40 @@
                         </div>
                     @endif
                 </div>
+            </div>
+
+            {{-- Jadwal booking aktif untuk unit ini --}}
+            <div class="panel">
+                <span class="label">Jadwal booking aktif ({{ $bookingAktif->count() }})</span>
+                <div class="panel-card divide-y divide-hk-line">
+                    @forelse ($bookingAktif as $dtl)
+                        @php
+                            $b = $dtl->booking;
+                            $isOngoing = (int) $b->status === \App\Models\Booking::STATUS_ONGOING;
+                        @endphp
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-sm">
+                            <div>
+                                <div class="font-medium text-hk-ink">
+                                    Pesanan #{{ $b->id }} &middot; {{ $b->user->name ?? '-' }}
+                                </div>
+                                <div class="mt-0.5 text-xs text-hk-mute">
+                                    {{ \Carbon\Carbon::parse($dtl->tanggal_sewa)->translatedFormat('d M Y H:i') }}
+                                    &rarr;
+                                    {{ \Carbon\Carbon::parse($dtl->tanggal_kembali)->translatedFormat('d M Y H:i') }}
+                                    ({{ $dtl->lama_sewa }} hari)
+                                </div>
+                            </div>
+                            <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $isOngoing ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700' }}">
+                                {{ $isOngoing ? 'Sedang berjalan' : 'Booked' }}
+                            </span>
+                        </div>
+                    @empty
+                        <div class="px-4 py-6 text-center text-xs text-hk-mute">
+                            Tidak ada jadwal booking aktif pada unit ini.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
             </div>
 
             {{-- Informasi & tarif --}}

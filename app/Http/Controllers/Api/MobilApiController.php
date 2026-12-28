@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MobilResource;
+use App\Models\Booking;
 use App\Models\Mobil;
 use App\Models\TipeMobil;
 use Illuminate\Http\Request;
@@ -56,7 +57,14 @@ class MobilApiController extends Controller
      */
     public function show(int $id)
     {
-        $mobil = Mobil::with('masterMobil.tipe', 'images')->approved()->findOrFail($id);
+        $mobil = Mobil::with([
+            'masterMobil.tipe',
+            'images',
+            'bookingDetails' => fn ($q) => $q
+                ->where('tanggal_kembali', '>=', now())
+                ->whereHas('booking', fn ($b) => $b->whereIn('status', [Booking::STATUS_BOOKED, Booking::STATUS_ONGOING]))
+                ->orderBy('tanggal_sewa'),
+        ])->approved()->findOrFail($id);
 
         return response()->json([
             'status'  => true,
