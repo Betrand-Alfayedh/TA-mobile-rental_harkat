@@ -150,7 +150,9 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
         ? 'Jemput (DP belum lunas)'
         : (!b.depositSiap
             ? 'Jemput (Deposit belum lunas)'
-            : (!supirSiap ? 'Jemput (Belum ada sopir)' : 'Konfirmasi jemput'));
+            : (!supirSiap
+                ? 'Jemput (Belum ada sopir)'
+                : (u.pakaiSupir ? 'Konfirmasi berangkat' : 'Konfirmasi jemput')));
     return BagianKartu(
       judul: u.namaLengkap.isEmpty ? 'Mobil' : u.namaLengkap,
       aksi: StatusPill(label: labelStatusPesanan(u.status), color: warnaStatusPesanan(u.status)),
@@ -224,14 +226,20 @@ class _PesananDetailScreenState extends State<PesananDetailScreen> {
 
   Future<void> _jemput(BuildContext context, BookingAdminModel b, UnitAdminModel u) async {
     final prov = context.read<AdminProvider>();
+    final judul = u.pakaiSupir ? 'Konfirmasi berangkat?' : 'Konfirmasi jemput?';
+    final isi = u.pakaiSupir
+        ? 'Sopir ${u.supirNama ?? 'yang ditugaskan'} telah membawa ${u.namaLengkap} untuk menjemput ${b.penyewaNama}. Status mobil menjadi disewa.'
+        : '${u.namaLengkap} diserahkan kepada ${b.penyewaNama}. Status mobil menjadi disewa.';
     final ya = await konfirmasi(context,
-        judul: 'Konfirmasi jemput?',
-        isi: '${u.namaLengkap} diserahkan kepada ${b.penyewaNama}. Status mobil menjadi disewa.',
+        judul: judul,
+        isi: isi,
         tombol: 'Konfirmasi',
         warna: AppColors.success);
     if (!ya || !context.mounted) return;
     final h = await prov.jemput(b.id, u);
-    if (context.mounted) tampilkanHasil(context, h.galat, 'Unit dijemput.');
+    if (context.mounted) {
+      tampilkanHasil(context, h.galat, u.pakaiSupir ? 'Keberangkatan unit dikonfirmasi.' : 'Unit dijemput.');
+    }
   }
 
   Future<void> _kembali(BuildContext context, BookingAdminModel b, UnitAdminModel u) async {

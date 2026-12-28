@@ -54,7 +54,7 @@ class _MobilListScreenState extends State<MobilListScreen> {
   @override
   Widget build(BuildContext context) {
     final gutter = screenGutter(context);
-    final t = GoogleFonts.plusJakartaSans;
+    const t = GoogleFonts.plusJakartaSans;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -141,18 +141,28 @@ class _MobilListScreenState extends State<MobilListScreen> {
                         slivers: [
                           SliverPadding(
                             padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 12),
-                            sliver: SliverGrid(
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: k,
-                                crossAxisSpacing: gap,
-                                mainAxisSpacing: gap,
-                                mainAxisExtent: 102 + MediaQuery.textScalerOf(context).scale(14) - 14,
-                              ),
-                              delegate: SliverChildBuilderDelegate(
-                                (_, i) => MobilCardH(mobil: prov.mobils[i]),
-                                childCount: prov.mobils.length,
-                              ),
-                            ),
+                            sliver: k == 1
+                                ? SliverList(
+                                    delegate: SliverChildBuilderDelegate(
+                                      (_, i) => Padding(
+                                        padding: EdgeInsets.only(bottom: i == prov.mobils.length - 1 ? 0 : gap),
+                                        child: MobilCardH(mobil: prov.mobils[i]),
+                                      ),
+                                      childCount: prov.mobils.length,
+                                    ),
+                                  )
+                                : SliverGrid(
+                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: k,
+                                      crossAxisSpacing: gap,
+                                      mainAxisSpacing: gap,
+                                      mainAxisExtent: 124 + (MediaQuery.textScalerOf(context).scale(16) - 16) * 3.5,
+                                    ),
+                                    delegate: SliverChildBuilderDelegate(
+                                      (_, i) => MobilCardH(mobil: prov.mobils[i]),
+                                      childCount: prov.mobils.length,
+                                    ),
+                                  ),
                           ),
                           if (prov.hasMore)
                             const SliverToBoxAdapter(

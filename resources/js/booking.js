@@ -61,18 +61,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===== JAMINAN =====
-    // Opsi "Tanpa jaminan aset (dengan supir)" (3) hanya aktif bila seluruh mobil memakai supir.
+    // Bila seluruh mobil memakai supir, hanya 1 opsi jaminan (KTP, Motor & STNK = 2) yang tampil & otomatis terpilih.
     function syncJaminan() {
         const jaminanEl = document.getElementById("jaminan");
         if (!jaminanEl) return;
-        const optSupir = jaminanEl.querySelector('option[value="3"]');
-        if (!optSupir) return;
+        const optDeposit = jaminanEl.querySelector('option[value="1"]');
+        const optPlaceholder = jaminanEl.querySelector('option[value=""]');
+        const hintEl = document.getElementById("jaminanSupirHint");
         const list = items();
         const semuaSupir = list.length > 0 && list.every(el => el.querySelector(".pakai-supir-checkbox").checked);
-        optSupir.disabled = !semuaSupir;
-        optSupir.hidden = !semuaSupir;
-        if (!semuaSupir && jaminanEl.value === "3") {
-            jaminanEl.value = "1";
+
+        if (optDeposit) {
+            optDeposit.disabled = semuaSupir;
+            optDeposit.hidden = semuaSupir;
+        }
+        if (optPlaceholder) {
+            optPlaceholder.disabled = semuaSupir;
+            optPlaceholder.hidden = semuaSupir;
+        }
+        if (semuaSupir) {
+            jaminanEl.value = "2";
+        }
+        if (hintEl) {
+            hintEl.classList.toggle("hidden", !semuaSupir);
         }
     }
 

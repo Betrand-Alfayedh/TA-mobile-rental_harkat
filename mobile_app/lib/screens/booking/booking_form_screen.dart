@@ -3,7 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
+import 'package:table_calendar/table_calendar.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/api_service.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/mobil_widgets.dart';
 import '../../providers/auth_provider.dart';
@@ -27,6 +29,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
 
   // Selected car + options
   MobilModel? _selectedMobil;
+  List<BookedRange> _bookedDates = [];
   bool        _pakaiSupir   = false;
   DateTime?   _tanggalSewa;
   DateTime?   _tanggalKembali;
@@ -44,9 +47,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   void initState() {
     super.initState();
     _selectedMobil = widget.initialMobil;
+    _bookedDates = widget.initialMobil?.bookedDates ?? [];
 
-    // Pre-fill asal_kota from user profile
+    // Pre-fill asal_kota from user profile & muat jadwal booking aktif terbaru untuk kalender.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadBookedDates();
       final user = context.read<AuthProvider>().user;
       if (user != null) {
         final kota = (user.asalKota ?? '').toLowerCase();
@@ -64,29 +69,52 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     });
   }
 
+  Future<void> _loadBookedDates() async {
+    final m = _selectedMobil;
+    if (m == null) return;
+    final res = await ApiService.getMobilDetail(m.id);
+    if (!mounted || !res.success || res.data == null) return;
+    final raw = res.data!['data'];
+    if (raw is Map<String, dynamic>) {
+      final fresh = MobilModel.fromJson(raw);
+      setState(() {
+        _selectedMobil = fresh;
+        _bookedDates = fresh.bookedDates;
+      });
+    }
+  }
+
+  bool get _jadwalBentrok {
+    if (_tanggalSewa == null || _tanggalKembali == null) return false;
+    return _bookedDates.any((b) => b.overlaps(_tanggalSewa!, _tanggalKembali!));
+  }
+
   Future<void> _pickDate(bool isSewa) async {
-    final now   = DateTime.now();
-    final first = isSewa ? now : (_tanggalSewa ?? now);
-    final picked = await showDatePicker(
+    final now = DateTime.now();
+    final minDateTime = isSewa
+        ? now.add(const Duration(hours: _minLeadHours))
+        : (_tanggalSewa ?? now).add(const Duration(hours: 1));
+    final initial = isSewa
+        ? (_tanggalSewa ?? minDateTime)
+        : (_tanggalKembali ?? (_tanggalSewa ?? now).add(const Duration(days: 1)));
+
+    final combined = await showModalBottomSheet<DateTime>(
       context: context,
-      initialDate: first,
-      firstDate:   first,
-      lastDate:    now.add(const Duration(days: 365)),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _JadwalPickerSheet(
+        title: isSewa ? 'Pilih Tanggal & Jam Sewa' : 'Pilih Tanggal & Jam Kembali',
+        minDateTime: minDateTime,
+        initialDateTime: initial.isBefore(minDateTime) ? minDateTime : initial,
+        bookedDates: _bookedDates,
+      ),
     );
-    if (picked == null || !mounted) return;
 
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (time == null) return; // dibatalkan: jangan diam-diam memakai jam default
-
-    final combined = DateTime(picked.year, picked.month, picked.day, time.hour, time.minute);
+    if (combined == null || !mounted) return;
 
     setState(() {
       if (isSewa) {
-        _tanggalSewa   = combined;
+        _tanggalSewa = combined;
         _tanggalKembali = null;
         _est = null;
       } else {
@@ -128,6 +156,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       _showSnack('Tanggal sewa minimal $_minLeadHours jam dari sekarang'); return;
     }
     if (!_tanggalKembali!.isAfter(_tanggalSewa!)) { _showSnack('Tanggal kembali harus setelah tanggal sewa'); return; }
+    if (_jadwalBentrok) { _showSnack('Jadwal yang dipilih bentrok dengan pesanan lain. Pilih tanggal di luar jadwal terisi.'); return; }
     if (_asalKota == 2 && _namaKota.isEmpty) { _showSnack('Masukkan nama kota asal'); return; }
 
     final payload = {
@@ -218,6 +247,60 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                         child: Text('Waktu sewa minimal $_minLeadHours jam dari sekarang.',
                             style: t(fontSize: 12, color: AppColors.muted)),
                       ),
+                      if (_bookedDates.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _jadwalBentrok
+                                ? AppColors.error.withValues(alpha: 0.08)
+                                : const Color(0xFFFFF8EB),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: _jadwalBentrok
+                                  ? AppColors.error.withValues(alpha: 0.35)
+                                  : const Color(0xFFF3D59B),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Icon(
+                                  _jadwalBentrok ? Icons.error_outline_rounded : Icons.event_busy_outlined,
+                                  size: 16,
+                                  color: _jadwalBentrok ? AppColors.error : const Color(0xFFB45309),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    _jadwalBentrok
+                                        ? 'Jadwal yang dipilih bentrok dengan booking lain!'
+                                        : 'Jadwal yang sudah dibooking pada unit ini:',
+                                    style: t(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: _jadwalBentrok ? AppColors.error : const Color(0xFF92400E),
+                                    ),
+                                  ),
+                                ),
+                              ]),
+                              const SizedBox(height: 6),
+                              ..._bookedDates.map((b) => Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      '• ${DateFormat('d MMM yyyy, HH:mm').format(b.start)}  –  ${DateFormat('d MMM yyyy, HH:mm').format(b.end)}',
+                                      style: t(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: _jadwalBentrok ? AppColors.error : const Color(0xFF78350F),
+                                      ),
+                                    ),
+                                  )),
+                            ],
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 20),
 
                       // ── Sopir ─────────────────────────────────
@@ -234,7 +317,8 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                           value: _pakaiSupir,
                           onChanged: (v) => setState(() {
                             _pakaiSupir = v;
-                            if (!v && _jaminan == 3) _jaminan = 1;
+                            // Sewa dengan sopir cukup 1 opsi jaminan otomatis: KTP, Motor & STNK (tanpa deposit).
+                            _jaminan = v ? 2 : (_asalKota == 1 ? 2 : 1);
                             _est = null;
                           }),
                           activeThumbColor: Colors.white,
@@ -256,7 +340,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                         const SizedBox(width: 12),
                         Expanded(child: ChoiceTile(
                           title: 'Luar Kota', selected: _asalKota == 2,
-                          onTap: () => setState(() { _asalKota = 2; _jaminan = 1; }),
+                          onTap: () => setState(() { _asalKota = 2; _jaminan = _pakaiSupir ? 2 : 1; }),
                         )),
                       ]),
                       if (_asalKota == 2) ...[
@@ -275,32 +359,40 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
 
                       // ── Jaminan ───────────────────────────────
                       const SectionLabel('Jaminan'),
-                      Row(children: [
-                        Expanded(child: ChoiceTile(
-                          title: 'KTP, SIM A & Deposit', selected: _jaminan == 1,
-                          onTap: () => setState(() { _jaminan = 1; _est = null; }),
-                        )),
-                        const SizedBox(width: 10),
-                        Expanded(child: ChoiceTile(
-                          title: 'KTP, Motor & STNK', selected: _jaminan == 2,
-                          onTap: () => setState(() { _jaminan = 2; _est = null; }),
-                        )),
-                      ]),
                       if (_pakaiSupir) ...[
-                        const SizedBox(height: 10),
                         ChoiceTile(
-                          title: 'Tanpa Jaminan Aset (Dengan Supir)', selected: _jaminan == 3,
-                          onTap: () => setState(() { _jaminan = 3; _est = null; }),
+                          title: 'KTP, Motor & STNK',
+                          selected: true,
+                          onTap: () => setState(() { _jaminan = 2; }),
                         ),
-                      ],
-                      if (_jaminan == 1 && !_pakaiSupir && (_selectedMobil?.masterMobil?.tipe?.nominalDeposit ?? 0) > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 8, left: 4),
                           child: Text(
-                            'Deposit jaminan: ${rp(_selectedMobil!.masterMobil!.tipe!.nominalDeposit)} (dibayar lewat aplikasi & dikembalikan setelah sewa selesai).',
+                            'Untuk sewa dengan sopir, jaminan cukup KTP, STNK, atau motor (otomatis dipilih, tanpa deposit uang).',
                             style: t(fontSize: 12, color: AppColors.muted),
                           ),
                         ),
+                      ] else ...[
+                        Row(children: [
+                          Expanded(child: ChoiceTile(
+                            title: 'KTP, SIM A & Deposit', selected: _jaminan == 1,
+                            onTap: () => setState(() { _jaminan = 1; _est = null; }),
+                          )),
+                          const SizedBox(width: 10),
+                          Expanded(child: ChoiceTile(
+                            title: 'KTP, Motor & STNK', selected: _jaminan == 2,
+                            onTap: () => setState(() { _jaminan = 2; _est = null; }),
+                          )),
+                        ]),
+                        if (_jaminan == 1 && (_selectedMobil?.masterMobil?.tipe?.nominalDeposit ?? 0) > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, left: 4),
+                            child: Text(
+                              'Deposit jaminan: ${rp(_selectedMobil!.masterMobil!.tipe!.nominalDeposit)} (dibayar lewat aplikasi & dikembalikan setelah sewa selesai).',
+                              style: t(fontSize: 12, color: AppColors.muted),
+                            ),
+                          ),
+                      ],
                       const SizedBox(height: 24),
 
                       // ── Estimasi ──────────────────────────────
@@ -465,10 +557,358 @@ class _EstRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = GoogleFonts.plusJakartaSans;
+    const t = GoogleFonts.plusJakartaSans;
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text(label, style: t(fontSize: 13, color: AppColors.muted)),
       Text(value, style: t(fontSize: bold ? 15 : 13, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: AppColors.ink)),
+    ]);
+  }
+}
+
+/// Bottom sheet pemilih tanggal (kalender visual bertanda tanggal sudah dibooking)
+/// + pemilih jam simpel berupa tombol jam (06:00–22:00), menggantikan jam jarum bulat.
+class _JadwalPickerSheet extends StatefulWidget {
+  final String title;
+  final DateTime minDateTime;
+  final DateTime initialDateTime;
+  final List<BookedRange> bookedDates;
+
+  const _JadwalPickerSheet({
+    required this.title,
+    required this.minDateTime,
+    required this.initialDateTime,
+    required this.bookedDates,
+  });
+
+  @override
+  State<_JadwalPickerSheet> createState() => _JadwalPickerSheetState();
+}
+
+class _JadwalPickerSheetState extends State<_JadwalPickerSheet> {
+  static const List<int> _hours = [
+    6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+  ];
+
+  late DateTime _firstDay;
+  late DateTime _lastDay;
+  late DateTime _focusedDay;
+  late DateTime _selectedDay;
+  int? _selectedHour;
+
+  @override
+  void initState() {
+    super.initState();
+    final min = widget.minDateTime;
+    _firstDay = DateTime(min.year, min.month, min.day);
+    _lastDay = DateTime.now().add(const Duration(days: 365));
+
+    var startDay = DateTime(
+      widget.initialDateTime.year,
+      widget.initialDateTime.month,
+      widget.initialDateTime.day,
+    );
+    if (startDay.isBefore(_firstDay)) startDay = _firstDay;
+    if (startDay.isAfter(_lastDay)) startDay = _lastDay;
+
+    // Jika pada hari awal tidak ada jam tersedia lagi (mis. sudah malam), pindah ke besok.
+    if (_firstValidHour(startDay) == null) {
+      final besok = startDay.add(const Duration(days: 1));
+      if (!besok.isAfter(_lastDay)) startDay = besok;
+    }
+
+    _selectedDay = startDay;
+    _focusedDay = startDay;
+
+    final initHour = widget.initialDateTime.hour;
+    _selectedHour = _isHourSelectable(startDay, initHour)
+        ? initHour
+        : _firstValidHour(startDay);
+  }
+
+  bool _isDayBooked(DateTime day) => widget.bookedDates.any((b) => b.coversDay(day));
+
+  bool _isHourBooked(DateTime day, int hour) {
+    final dt = DateTime(day.year, day.month, day.day, hour);
+    return widget.bookedDates.any((b) => b.containsInstant(dt));
+  }
+
+  bool _isHourSelectable(DateTime day, int hour) {
+    final dt = DateTime(day.year, day.month, day.day, hour);
+    if (dt.isBefore(widget.minDateTime)) return false;
+    if (_isHourBooked(day, hour)) return false;
+    return true;
+  }
+
+  int? _firstValidHour(DateTime day) {
+    for (final h in _hours) {
+      if (_isHourSelectable(day, h)) return h;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const t = GoogleFonts.plusJakartaSans;
+    final maxH = MediaQuery.sizeOf(context).height * 0.88;
+
+    return Container(
+      constraints: BoxConstraints(maxHeight: maxH),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(99)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: t(fontSize: 16.5, fontWeight: FontWeight.w800, color: AppColors.ink),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Kalender Bulanan ─────────────────────────────
+                    TableCalendar(
+                      firstDay: _firstDay,
+                      lastDay: _lastDay,
+                      focusedDay: _focusedDay,
+                      availableCalendarFormats: const {CalendarFormat.month: 'Bulan'},
+                      headerStyle: HeaderStyle(
+                        formatButtonVisible: false,
+                        titleCentered: true,
+                        titleTextStyle: t(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+                        leftChevronIcon: const Icon(Icons.chevron_left_rounded, color: AppColors.ink),
+                        rightChevronIcon: const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+                      ),
+                      daysOfWeekStyle: DaysOfWeekStyle(
+                        weekdayStyle: t(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                        weekendStyle: t(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                      ),
+                      selectedDayPredicate: (day) => isSameDay(day, _selectedDay),
+                      onDaySelected: (selected, focused) {
+                        setState(() {
+                          _selectedDay = DateTime(selected.year, selected.month, selected.day);
+                          _focusedDay = focused;
+                          if (_selectedHour == null || !_isHourSelectable(_selectedDay, _selectedHour!)) {
+                            _selectedHour = _firstValidHour(_selectedDay);
+                          }
+                        });
+                      },
+                      onPageChanged: (focused) => _focusedDay = focused,
+                      calendarBuilders: CalendarBuilders(
+                        defaultBuilder: (ctx, day, focusedDay) {
+                          final booked = _isDayBooked(day);
+                          return Container(
+                            margin: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: booked ? AppColors.error.withValues(alpha: 0.12) : null,
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '${day.day}',
+                                  style: t(
+                                    fontSize: 13,
+                                    fontWeight: booked ? FontWeight.w700 : FontWeight.w500,
+                                    color: booked ? AppColors.error : AppColors.ink,
+                                  ),
+                                ),
+                                if (booked)
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    margin: const EdgeInsets.only(top: 1),
+                                    decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                        todayBuilder: (ctx, day, focusedDay) {
+                          final booked = _isDayBooked(day);
+                          return Container(
+                            margin: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: booked
+                                  ? AppColors.error.withValues(alpha: 0.14)
+                                  : AppColors.primarySoft,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: booked ? AppColors.error : AppColors.primary,
+                                width: 1.2,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${day.day}',
+                              style: t(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: booked ? AppColors.error : AppColors.primary,
+                              ),
+                            ),
+                          );
+                        },
+                        selectedBuilder: (ctx, day, focusedDay) {
+                          return Container(
+                            margin: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${day.day}',
+                              style: t(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // ── Legenda warna kalender ───────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                      child: Row(children: [
+                        _LegendDot(color: AppColors.error.withValues(alpha: 0.25), border: AppColors.error, label: 'Ada jadwal booking'),
+                        const SizedBox(width: 14),
+                        const _LegendDot(color: AppColors.primary, border: AppColors.primary, label: 'Tanggal dipilih'),
+                      ]),
+                    ),
+                    const Divider(height: 20, color: AppColors.line),
+
+                    // ── Pilih Jam Simpel (Chip Grid 06:00 - 22:00) ───
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 10),
+                      child: Text(
+                        'Pilih Jam (${DateFormat('d MMM yyyy').format(_selectedDay)})',
+                        style: t(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _hours.map((h) {
+                        final booked = _isHourBooked(_selectedDay, h);
+                        final selectable = _isHourSelectable(_selectedDay, h);
+                        final selected = _selectedHour == h;
+                        final label = '${h.toString().padLeft(2, '0')}:00';
+
+                        return GestureDetector(
+                          onTap: selectable ? () => setState(() => _selectedHour = h) : null,
+                          child: Container(
+                            width: 66,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? AppColors.primary
+                                  : (booked
+                                      ? AppColors.error.withValues(alpha: 0.1)
+                                      : (selectable ? AppColors.surfaceAlt : AppColors.bg)),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: selected
+                                    ? AppColors.primary
+                                    : (booked ? AppColors.error.withValues(alpha: 0.4) : AppColors.line),
+                              ),
+                            ),
+                            child: Text(
+                              label,
+                              style: t(
+                                fontSize: 12.5,
+                                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                                color: selected
+                                    ? Colors.white
+                                    : (booked
+                                        ? AppColors.error
+                                        : (selectable ? AppColors.ink : AppColors.hint)),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    if (_selectedHour == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10, left: 4),
+                        child: Text(
+                          'Semua jam pada tanggal ini sudah terisi atau kurang dari 3 jam lagi. Silakan pilih tanggal lain.',
+                          style: t(fontSize: 12, color: AppColors.error),
+                        ),
+                      ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: PrimaryButton(
+                        label: _selectedHour == null
+                            ? 'Pilih Tanggal Lain'
+                            : 'Pakai ${DateFormat('d MMM').format(_selectedDay)}, ${_selectedHour!.toString().padLeft(2, '0')}:00',
+                        onPressed: _selectedHour == null
+                            ? null
+                            : () {
+                                Navigator.pop(
+                                  context,
+                                  DateTime(_selectedDay.year, _selectedDay.month, _selectedDay.day, _selectedHour!),
+                                );
+                              },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final Color border;
+  final String label;
+  const _LegendDot({required this.color, required this.border, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    const t = GoogleFonts.plusJakartaSans;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: border)),
+      ),
+      const SizedBox(width: 6),
+      Text(label, style: t(fontSize: 11.5, color: AppColors.muted)),
     ]);
   }
 }

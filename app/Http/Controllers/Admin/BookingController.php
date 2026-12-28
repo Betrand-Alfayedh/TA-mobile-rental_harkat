@@ -34,7 +34,7 @@ class BookingController extends Controller
 
         // Cari menurut nomor pesanan atau nama pelanggan; saring menurut status pesanan.
         $q = trim((string) $request->q, " #");
-        $bookings = Booking::with(['user', 'details'])
+        $bookings = Booking::with(['user', 'details.mobil.masterMobil', 'details.supir.user'])
             ->when($q !== '', fn ($query) => $query->where(function ($w) use ($q) {
                 $w->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%"));
                 if (ctype_digit($q)) {

@@ -15,7 +15,7 @@ Color warnaStatusUnit(int status) => switch (status) {
     };
 
 String labelStatusUnit(int status) => switch (status) {
-      1 => 'Menunggu jemput',
+      1 => 'Menunggu konfirmasi admin',
       2 => 'Sedang berjalan',
       3 => 'Selesai',
       _ => 'Dibatalkan',

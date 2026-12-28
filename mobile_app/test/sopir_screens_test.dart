@@ -156,7 +156,7 @@ void main() {
 
       expect(aktif(tester, 'Lapor sebelum'), isTrue);
       expect(aktif(tester, 'Lapor sesudah'), isFalse);
-      expect(find.text('Menunggu jemput'), findsOneWidget);
+      expect(find.text('Menunggu konfirmasi admin'), findsOneWidget);
     });
 
     testWidgets('ongoing: keduanya aktif; laporan yang ada ditampilkan dan bisa diubah', (tester) async {
