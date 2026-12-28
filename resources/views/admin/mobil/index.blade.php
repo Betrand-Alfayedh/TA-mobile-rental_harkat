@@ -59,6 +59,14 @@
                                     {{ $mobil->status_text }}
                                 </span>
                             @endif
+                            @if (($mobil->booking_aktif_count ?? 0) > 0)
+                                <div class="mt-1">
+                                    <a href="{{ route('admin.mobil.show', $mobil->id) }}"
+                                        class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 hover:underline">
+                                        {{ $mobil->booking_aktif_count }} jadwal booking aktif
+                                    </a>
+                                </div>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap">
                             <div class="flex items-center gap-2.5">

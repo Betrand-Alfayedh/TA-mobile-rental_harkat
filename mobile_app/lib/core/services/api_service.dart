@@ -45,6 +45,9 @@ class ApiResponse<T> {
 // ─────────────────────────────────────────────────────────────
 
 class ApiService {
+  /// Persistent HTTP client agar koneksi TCP Keep-Alive dipakai ulang (jauh lebih cepat di Wi-Fi).
+  static final http.Client _client = http.Client();
+
   /// Maximum time to wait for any single request.
   static const Duration _timeout = Duration(seconds: 25);
 
@@ -102,10 +105,15 @@ class ApiService {
 
   static ApiResponse<Map<String, dynamic>> _networkError(Object e) {
     String msg;
-    if (e is SocketException)  msg = 'Tidak dapat terhubung ke server. Pastikan server menyala dan HP/laptop terhubung WiFi yang sama.';
-    else if (e is TimeoutException) msg = 'Koneksi timeout. Server tidak merespons dalam ${_timeout.inSeconds} detik.';
-    else if (e is HttpException)    msg = 'Kesalahan jaringan: ${e.message}';
-    else                            msg = 'Terjadi kesalahan: ${e.toString()}';
+    if (e is SocketException) {
+      msg = 'Tidak dapat terhubung ke server. Pastikan server menyala dan HP/laptop terhubung WiFi yang sama.';
+    } else if (e is TimeoutException) {
+      msg = 'Koneksi timeout. Server tidak merespons dalam ${_timeout.inSeconds} detik.';
+    } else if (e is HttpException || e is http.ClientException) {
+      msg = 'Koneksi sempat terputus. Silakan coba lagi.';
+    } else {
+      msg = 'Terjadi kesalahan: ${e.toString()}';
+    }
     return ApiResponse(success: false, message: msg, statusCode: 0);
   }
 
@@ -117,7 +125,7 @@ class ApiService {
     required String password,
   }) async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.login),
         headers: await _headers(),
         body: jsonEncode({'email': email, 'password': password}),
@@ -130,7 +138,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> logout() async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.logout),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -144,7 +152,7 @@ class ApiService {
     required String idToken,
   }) async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.googleToken),
         headers: await _headers(),
         body: jsonEncode({'id_token': idToken}),
@@ -157,7 +165,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getMe() async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.me),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -170,7 +178,7 @@ class ApiService {
   static Future<ApiResponse<Map<String, dynamic>>> updateProfile(
       Map<String, dynamic> data) async {
     try {
-      final res = await http.put(
+      final res = await _client.put(
         Uri.parse(ApiConstants.meUpdate),
         headers: await _headers(auth: true),
         body: jsonEncode(data),
@@ -196,7 +204,7 @@ class ApiService {
         'page':     page.toString(),
         'per_page': perPage.toString(),
       });
-      final res = await http.get(uri, headers: await _headers()).timeout(_timeout);
+      final res = await _client.get(uri, headers: await _headers()).timeout(_timeout);
       return _parse(res);
     } catch (e) {
       return _networkError(e);
@@ -205,7 +213,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getMobilDetail(int id) async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.mobilDetail(id)),
         headers: await _headers(),
       ).timeout(_timeout);
@@ -217,7 +225,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getTipeMobils() async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.tipeMobils),
         headers: await _headers(),
       ).timeout(_timeout);
@@ -236,7 +244,7 @@ class ApiService {
         'tanggal_sewa':    tanggalSewa,
         'tanggal_kembali': tanggalKembali,
       });
-      final res = await http.get(uri, headers: await _headers()).timeout(_timeout);
+      final res = await _client.get(uri, headers: await _headers()).timeout(_timeout);
       return _parse(res);
     } catch (e) {
       return _networkError(e);
@@ -247,7 +255,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getBookings() async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.bookings),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -259,7 +267,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getRiwayat() async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.bookingRiwayat),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -271,7 +279,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getBookingDetail(int id) async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.bookingDetail(id)),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -284,7 +292,7 @@ class ApiService {
   static Future<ApiResponse<Map<String, dynamic>>> createBooking(
       Map<String, dynamic> payload) async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.bookings),
         headers: await _headers(auth: true),
         body: jsonEncode(payload),
@@ -297,7 +305,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> cancelBooking(int id) async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.bookingCancel(id)),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -310,7 +318,7 @@ class ApiService {
   static Future<ApiResponse<Map<String, dynamic>>> estimateBooking(
       List<Map<String, dynamic>> mobils, {int? jaminan}) async {
     try {
-      final res = await http.post(
+      final res = await _client.post(
         Uri.parse(ApiConstants.bookingEstimate),
         headers: await _headers(auth: true),
         body: jsonEncode({
@@ -328,7 +336,7 @@ class ApiService {
 
   static Future<ApiResponse<Map<String, dynamic>>> getPembayaran(int bookingId) async {
     try {
-      final res = await http.get(
+      final res = await _client.get(
         Uri.parse(ApiConstants.pembayaranShow(bookingId)),
         headers: await _headers(auth: true),
       ).timeout(_timeout);
@@ -382,11 +390,11 @@ class ApiService {
       final headers = await _headers(auth: true);
       final encoded = body == null ? null : jsonEncode(body);
       final http.Response res = switch (method) {
-        'POST'   => await http.post(uri, headers: headers, body: encoded).timeout(_timeout),
-        'PATCH'  => await http.patch(uri, headers: headers, body: encoded).timeout(_timeout),
-        'PUT'    => await http.put(uri, headers: headers, body: encoded).timeout(_timeout),
-        'DELETE' => await http.delete(uri, headers: headers).timeout(_timeout),
-        _        => await http.get(uri, headers: headers).timeout(_timeout),
+        'POST'   => await _client.post(uri, headers: headers, body: encoded).timeout(_timeout),
+        'PATCH'  => await _client.patch(uri, headers: headers, body: encoded).timeout(_timeout),
+        'PUT'    => await _client.put(uri, headers: headers, body: encoded).timeout(_timeout),
+        'DELETE' => await _client.delete(uri, headers: headers).timeout(_timeout),
+        _        => await _client.get(uri, headers: headers).timeout(_timeout),
       };
       return _parse(res);
     } catch (e) {

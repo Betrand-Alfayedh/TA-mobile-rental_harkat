@@ -60,9 +60,11 @@
                             <select name="jaminan" id="jaminan" class="{{ $inp }}" required>
                                 <option value="">Pilih jaminan</option>
                                 <option value="1" @selected(old('jaminan') == 1)>KTP, SIM A &amp; Deposit Uang</option>
-                                <option value="2" @selected(old('jaminan') == 2)>KTP, Motor &amp; STNK (untuk warga Yogyakarta)</option>
-                                <option value="3" @selected(old('jaminan') == 3)>Tanpa jaminan aset (khusus dengan supir)</option>
+                                <option value="2" @selected(old('jaminan') == 2)>KTP, Motor &amp; STNK</option>
                             </select>
+                            <p id="jaminanSupirHint" class="mt-1 hidden text-xs text-gray-500">
+                                Untuk sewa dengan supir, jaminan cukup KTP, STNK, atau motor (otomatis dipilih, tanpa deposit).
+                            </p>
                         </div>
                     </div>
                 </section>

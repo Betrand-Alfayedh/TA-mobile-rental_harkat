@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\MasterMobil;
 use App\Models\Mobil;
 use App\Models\TipeMobil;
@@ -13,7 +14,15 @@ class MobilController extends Controller
 {
     public function index()
     {
-        $mobils = Mobil::with('images')->get();
+        $mobils = Mobil::with(['masterMobil', 'images'])
+            ->withCount([
+                'bookingDetails as booking_aktif_count' => fn ($q) => $q->whereHas(
+                    'booking',
+                    fn ($b) => $b->whereIn('status', [Booking::STATUS_BOOKED, Booking::STATUS_ONGOING])
+                ),
+            ])
+            ->get();
+
         return view('admin.mobil.index', compact('mobils'));
     }
 
@@ -79,7 +88,13 @@ class MobilController extends Controller
     public function show(Mobil $mobil)
     {
         $mobil->load('masterMobil.tipe', 'images');
-        return view('admin.mobil.show', compact('mobil'));
+        $bookingAktif = $mobil->bookingDetails()
+            ->with('booking.user')
+            ->whereHas('booking', fn ($b) => $b->whereIn('status', [Booking::STATUS_BOOKED, Booking::STATUS_ONGOING]))
+            ->orderBy('tanggal_sewa')
+            ->get();
+
+        return view('admin.mobil.show', compact('mobil', 'bookingAktif'));
     }
 
     public function edit(Mobil $mobil)

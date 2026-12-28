@@ -4,9 +4,13 @@
 // ─────────────────────────────────────────────────────────────
 
 class ApiConstants {
-  // ⚠️ IP komputer ini di jaringan WiFi yang sama dengan HP
-  // Jalankan: ipconfig | findstr IPv4  untuk cek IP terbaru
-  static const String baseUrl = 'http://192.168.101.91:8000';
+  // Default memakai IP WiFi lokal.
+  // Untuk build APK lewat Cloudflare Tunnel / hosting tanpa edit kode, pakai:
+  // flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://xxxx.trycloudflare.com
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://192.168.101.90:8000',
+  );
 
   static const String apiPrefix = '$baseUrl/api';
 

@@ -54,6 +54,40 @@ class TugasScreen extends StatelessWidget {
               aksi: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (u.status == 1)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF8EB),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFF3D59B)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFB45309)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              u.laporanSebelum == null
+                                  ? 'Isi Laporan sebelum sewa, lalu tunggu Admin mengonfirmasi keberangkatan unit.'
+                                  : 'Laporan sebelum terkirim. Menunggu Admin mengonfirmasi keberangkatan unit agar perjalanan dimulai.',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF92400E),
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   _ringkasanLaporan('Sebelum sewa', u.laporanSebelum),
                   _ringkasanLaporan('Sesudah sewa', u.laporanSesudah),
                   const SizedBox(height: 8),

@@ -17,7 +17,7 @@ int kolomMobil(double lebar) => lebar < 600 ? 2 : (lebar < 840 ? 3 : 4);
 
 /// Tinggi sel grid: foto 4:3 + padding + blok teks, ikut skala teks sistem.
 double tinggiSelMobil(BuildContext context, double lebarSel) =>
-    (lebarSel - 24) * 0.75 + 24 + 10 + MediaQuery.textScalerOf(context).scale(78);
+    (lebarSel - 24) * 0.75 + 24 + 10 + MediaQuery.textScalerOf(context).scale(86);
 
 class FotoKosong extends StatelessWidget {
   const FotoKosong({super.key});
@@ -35,7 +35,7 @@ class MobilCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = GoogleFonts.plusJakartaSans;
+    const t = GoogleFonts.plusJakartaSans;
     final nama = mobil.masterMobil?.nama ?? mobil.merk;
     final sub = [if (mobil.tipeNama != null) mobil.tipeNama!, if (mobil.tahun > 0) '${mobil.tahun}'].join(' · ');
 
@@ -67,7 +67,7 @@ class MobilCard extends StatelessWidget {
                           : const FotoKosong(),
                       if (!mobil.isAvailable)
                         Container(
-                          color: AppColors.ink.withOpacity(0.55),
+                          color: AppColors.ink.withValues(alpha: 0.55),
                           alignment: Alignment.center,
                           child: Text('Tidak Tersedia',
                               style: t(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -106,7 +106,7 @@ class MobilCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = GoogleFonts.plusJakartaSans;
+    const t = GoogleFonts.plusJakartaSans;
     final nama = mobil.masterMobil?.nama ?? mobil.merk;
 
     Widget chip(IconData ic, String txt) => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -144,7 +144,7 @@ class MobilCardH extends StatelessWidget {
                       : const FotoKosong(),
                   if (!mobil.isAvailable)
                     Container(
-                      color: AppColors.ink.withOpacity(0.55),
+                      color: AppColors.ink.withValues(alpha: 0.55),
                       alignment: Alignment.center,
                       child: Text('Tidak Tersedia', textAlign: TextAlign.center,
                           style: t(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -154,7 +154,10 @@ class MobilCardH extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: t(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
                 const SizedBox(height: 2),
