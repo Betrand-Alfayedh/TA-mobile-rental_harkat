@@ -46,6 +46,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(AdminSeeder::class);
+        $this->call(SupirSeeder::class);
 
         // ── Supir (status 1 = aktif, status_approval 1 = approved) ──
         foreach (User::where('role', 3)->get() as $u) {
