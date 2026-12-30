@@ -113,7 +113,7 @@ erDiagram
         tinyint asal_kota
         varchar nama_kota
         tinyint status "0 batal, 1 booked, 2 ongoing, 3 done"
-        tinyint jaminan "1 KTP+SIM A+Deposit, 2 KTP+Motor+STNK, 3 Tanpa jaminan aset (dengan sopir)"
+        tinyint jaminan "1 KTP+SIM A+Deposit (lepas kunci), 2 KTP+Motor+STNK (warga Yogyakarta / otomatis pada sewa dengan sopir), 3 cadangan tanpa jaminan aset (ditolak lepas kunci)"
         decimal uang_muka
         bigint nominal_deposit
         bigint potongan_deposit

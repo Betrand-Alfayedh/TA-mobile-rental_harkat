@@ -9,7 +9,7 @@ class ApiConstants {
   // flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://xxxx.trycloudflare.com
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.101.90:8000',
+    defaultValue: 'https://sen-mon-certification-blair.trycloudflare.com',
   );
 
   static const String apiPrefix = '$baseUrl/api';

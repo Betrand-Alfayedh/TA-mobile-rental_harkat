@@ -2,7 +2,7 @@
 
 Pelacakan pembaruan naskah Tugas Akhir (`D:\Joki\TA Betrand Alfayedh (revisi).docx`) dan dokumentasi teknis di folder `docs/` agar 100% sinkron dengan sistem terbaru sebelum sidang.
 
-Terakhir diperbarui: **26 Desember 2026**
+Terakhir diperbarui: **28 Desember 2026**
 
 ---
 
@@ -10,7 +10,8 @@ Terakhir diperbarui: **26 Desember 2026**
 
 - **Prioritas 1 — Kritis / Wajib Sinkron dengan Sistem (10/10)** ✅
 - **Prioritas 2 — Menengah / Visual, Alur & Pengujian (3/4)** 🔄 *(tersisa tangkapan layar aplikasi/peramban pada P2.4)*
-- **Prioritas 3 — Editorial Naskah TA (0/4)**
+- **Sinkronisasi Pembaruan 28 Des — Jaminan Sopir, Konfirmasi Berangkat & Kalender (3/3)** ✅
+- **Prioritas 3 — Editorial Naskah TA (0/4)** *(dikerjakan sendiri oleh penulis)*
 
 ---
 
@@ -54,9 +55,24 @@ Terakhir diperbarui: **26 Desember 2026**
   - Tambahkan 8 kasus uji fitur baru (`TC-116`–`TC-123` / `DEP-01..03`, `AUD-01..04`, `GRF-01` → total 178 kasus uji & 29 temuan diperbaiki) dan sinkronkan jumlah tes otomatis (163 tes PHPUnit).
 - [x] **P2.3 — Pembaruan Diagram Alur (Flowchart, Sequence & Activity Diagram)**
   - Generate ulang 8 diagram dengan garis ortogonal rapi tanpa tumpang tindih dan pasang langsung ke naskah TA: `Gambar 3.3` (Flowchart Pemesanan), `Gambar 3.4` (Flowchart Pengembalian), `Gambar 3.8` (`SD-7`), `Gambar 3.9` (`SD-13`), `Gambar 3.12` (`SD-18` + lifeline Layanan Surel), `Gambar 3.13` (`AD-7`), `Gambar 3.14` (`AD-13`), dan `Gambar 3.17` (`AD-18`).
-- [ ] **P2.4 — Penggantian Tangkapan Layar Bab IV (Butuh Screenshot Baru dari Aplikasi/Browser)**
-  - Mobile Pelanggan: `Gambar 4.4` (Form Pemesanan + deposit), `Gambar 4.5` (Pembayaran + deposit/denda), `Gambar 4.6` (Pesanan + status deposit).
-  - Situs Web Admin: `Gambar 4.21` (Dasbor + grafik 6 bulan), `Gambar 4.22` (Pesanan + refund deposit), `Gambar 4.23` (Buat Pesanan + 3 jaminan), `Gambar 4.24` (Pembayaran + jenis deposit), `Gambar 4.26` (Detail Mobil/Sopir + modal/toast Harkat), `Gambar 4.27` (Rekap Bulanan + grafik 12 bulan).
+- [ ] **P2.4 — Penggantian Tangkapan Layar Bab IV (Sebagian Besar Sudah Terpasang, Tersisa 2 Wajib + 2 Opsional)**
+  - **Sudah dipasang (8 gambar)**:
+    - Mobile Pelanggan: `Gambar 4.4` (Form Pemesanan dengan jaminan baru + Kalender Visual & Jam), `Gambar 4.5` (Pembayaran Deposit), `Gambar 4.6` kiri (Booking Aktif + tombol Bayar Deposit & Pelunasan).
+    - Mobile Sopir: `Gambar 4.18` (Tugas Aktif `Menunggu konfirmasi admin` + kotak petunjuk, disandingkan dengan Riwayat Tugas).
+    - Situs Web Admin: `Gambar 4.21` (Dasbor + grafik pendapatan 6 bulan), `Gambar 4.22` (Pesanan Sewa + status deposit & tombol Kembalikan Deposit), `Gambar 4.26` bagian 1 (Unit Mobil + jumlah jadwal booking aktif), `Gambar 4.27` (Rekap Bulanan + grafik pendapatan 12 bulan).
+  - **Masih kurang (wajib)**: `Gambar 4.23` (Buat Pesanan Web dengan pilihan jaminan terbaru & aturan sopir), `Gambar 4.24` (Pembayaran Web dengan baris jenis `Deposit`).
+  - **Opsional (jika ingin makin lengkap)**: `Gambar 4.3` (Detail Mobil dengan info nominal deposit per kelas), `Gambar 4.9`/`4.12` (Detail Pesanan Admin Mobile dengan tombol `Konfirmasi Berangkat` / status deposit), serta `Gambar 4.25` (Pengembalian Mobil Web dengan pemotongan deposit saat denda).
+
+---
+
+## Sinkronisasi Pembaruan 28 Desember 2026 (Bagian A)
+
+- [x] **A.1 — Aturan Jaminan Sewa Dengan Sopir (`Tabel 3.2`, `Tabel 3.25`, `docs/erd.md`, `docs/usecase.md`)**
+  - Disesuaikan: saat opsi **Pakai Sopir** diaktifkan, jaminan otomatis menyisakan 1 pilihan (`KTP, Motor & STNK`, tanpa deposit); kode `3` dicatat sebagai nilai cadangan API yang tetap ditolak untuk lepas kunci.
+- [x] **A.2 — Redaksi `Konfirmasi Berangkat` & Petunjuk Tugas Sopir (`Bab IV`)**
+  - Disesuaikan pada narasi Pengujian Konfirmasi Jemput, Pesanan Sewa Web Admin, dan Tugas Aktif Sopir: unit dengan sopir berlabel **Konfirmasi Berangkat** (menyebut nama sopir & pelanggan), sedangkan kartu tugas sopir menampilkan status **Menunggu konfirmasi admin** + kotak petunjuk.
+- [x] **A.3 — Kalender Visual Jadwal Terisi (`booked_dates`) & Info `X jadwal booking aktif` (`Tabel 3.4 KF-07`, `Bab IV`)**
+  - Ditambahkan keterangan pemilih tanggal kalender visual bertanda merah + pilihan jam sederhana (`06:00–22:00`) di Form Pemesanan, serta keterangan jumlah jadwal booking aktif & rinciannya pada Unit Mobil Web Admin.
 
 ---
 
